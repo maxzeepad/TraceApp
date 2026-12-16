@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+#va {
+  /* Colors taken from the Canva slides */
+  --navy: #0F2B46;
+  --blue: #2F6FB5;
+  --blue-strong: #24599A;
+  --blue-soft: #EAF2FB;
+  --teal: #1FA79A;
+  --teal-soft: #E2F5F2;
+  --ink: #1B2B3A;
+  --muted: #566676;
+  --line: #DCE6F0;
+  --bg: #F6F9FC;
+  --card: #FFFFFF;
+  --gold: #F2B530;
+  --lilac: #A486DE;
+  --focus: #1E5BB8;
+
+  --fs: 20px;   /* changed by Profile > Text size */
+  --t-sm: calc(var(--fs) * .82);
+  --t-md: var(--fs);
+  --t-lg: calc(var(--fs) * 1.15);
+  --t-xl: calc(var(--fs) * 1.45);
+  --t-2xl: calc(var(--fs) * 2);
+
+  font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: var(--t-md);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  height: 820px;
+  max-width: 1120px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#va.va-hc {
+  --ink: #000000; --muted: #1B2B3A; --line: #7A8A9A; --navy: #000000;
+  --blue: #1A4F8F; --blue-strong: #0F3A6E; --blue-soft: #D6E5F7; --teal: #0E7C72; --bg: #FFFFFF;
+}
+#va *, #va *::before, #va *::after { box-sizing: border-box; }
+#va [hidden] { display: none !important; }
+#va h1 { font-size: var(--t-2xl); line-height: 1.15; font-weight: 800; color: var(--navy); margin: 0 0 6px; letter-spacing: -0.01em; }
+#va h2 { font-size: var(--t-lg); font-weight: 700; color: var(--blue); margin: 0 0 12px; }
+#va h3 { font-size: var(--t-md); font-weight: 700; color: var(--navy); margin: 0; }
+#va p { margin: 0 0 12px; }
+#va .lead { font-size: var(--t-lg); color: var(--muted); margin-bottom: 24px; }
+#va .sub { font-size: var(--t-sm); color: var(--muted); }
+#va .muted { color: var(--muted); }
+#va button, #va input, #va select { font: inherit; color: inherit; }
+#va :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ---------- Buttons ---------- */
+#va .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 28px; border-radius: 14px; cursor: pointer;
+  font-size: var(--t-lg); font-weight: 700; border: 2px solid var(--blue);
+  background: var(--blue); color: #fff;
+}
+#va .btn:hover { background: var(--blue-strong); border-color: var(--blue-strong); }
+#va .btn.secondary { background: var(--card); color: var(--blue); }
+#va .btn.secondary:hover { background: var(--blue-soft); }
+#va .btn.quiet { background: transparent; border-color: transparent; color: var(--blue); padding: 0 8px; min-height: 48px; font-size: var(--t-md); }
+#va .btn.quiet:hover { background: var(--blue-soft); }
+#va .btn.danger { background: var(--card); color: #A3262A; border-color: #A3262A; }
+#va .btn[disabled] { opacity: .45; cursor: not-allowed; }
+#va .btn.big { min-height: 72px; font-size: var(--t-xl); padding: 0 36px; width: 100%; }
+#va .btn svg { width: 1.2em; height: 1.2em; flex: none; }
+
+/* ---------- Shell ---------- */
+#va .top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+#va .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--navy); font-size: var(--t-lg); }
+#va .brand svg { width: 34px; height: 34px; }
+#va nav { display: flex; gap: 4px; flex-wrap: wrap; }
+#va nav button {
+  min-height: 52px; padding: 0 18px; border-radius: 12px; border: 0; background: transparent;
+  font-weight: 600; font-size: var(--t-md); color: var(--muted); cursor: pointer;
+}
+#va nav button:hover { color: var(--navy); background: var(--bg); }
+#va nav button[aria-current="page"] { background: var(--blue-soft); color: var(--blue-strong); }
+#va main { flex: 1; overflow-y: auto; padding: 32px 36px 48px; }
+
+/* ---------- Building blocks ---------- */
+#va .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+#va .stack > * + * { margin-top: 18px; }
+#va .panel-head { margin-bottom: 14px; }
+#va .callout { background: var(--blue-soft); border-radius: 14px; padding: 16px 20px; font-weight: 700; color: var(--navy); }
+#va .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: start; }
+#va .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+#va .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+@media (max-width: 820px) {
+  #va .grid-2, #va .grid-3 { grid-template-columns: 1fr; }
+  #va main { padding: 24px 18px 40px; }
+}
+#va .bar { height: 12px; border-radius: 99px; background: var(--blue-soft); overflow: hidden; }
+#va .bar > span { display: block; height: 100%; background: var(--teal); border-radius: 99px; transition: width .3s; }
+#va .icon-tile { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+#va .icon-tile svg { width: 28px; height: 28px; }
+#va .tile-reading { background: #E6F0FB; color: var(--blue); }
+#va .tile-sound { background: #EFE8FB; color: #7656C4; }
+#va .tile-story { background: #FDF0E1; color: #B86A12; }
+#va .tile-lock { background: #EEF1F4; color: #7D8A97; }
+
+/* Weekly tracker */
+#va .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+#va .dot { width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 50%; margin: 0 auto; border: 2px solid var(--line); background: var(--card); }
+#va .dot.done { background: var(--blue); border-color: var(--blue); }
+#va .dot.today { border-color: var(--blue); border-width: 3px; }
+#va .daylab { font-size: var(--t-sm); color: var(--muted); margin-top: 4px; font-weight: 600; }
+#va .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px;
+            border-bottom: 4px solid var(--blue-soft); margin-top: 18px; padding: 0 4px; }
+#va .bars span { display: block; width: 62%; margin: 0 auto; border-radius: 8px 8px 0 0; background: var(--blue); min-height: 8px; }
+#va .bars.teal span { background: var(--teal); }
+#va .bars span.zero { opacity: .45; }
+
+/* Stars */
+#va .stars { display: flex; gap: 6px; }
+#va .stars svg { width: 38px; height: 38px; }
+
+/* Quest list */
+#va .quest { list-style: none; padding: 0; margin: 16px 0 0; }
+#va .quest li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+#va .quest .grow { flex: 1; }
+#va .quest .check { width: 34px; height: 34px; color: var(--teal); }
+#va .quest .todo { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); }
+#va .quest button.linkish { all: unset; cursor: pointer; display: block; flex: 1; }
+#va .quest button.linkish:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Badges */
+#va .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#va .badge { text-align: center; padding: 14px 10px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+#va .badge svg { width: 48px; height: 48px; }
+#va .badge b { display: block; font-size: var(--t-sm); color: var(--navy); margin-top: 4px; }
+#va .badge small { display: block; font-size: calc(var(--fs) * .72); color: var(--muted); line-height: 1.3; }
+#va .badge.locked { opacity: .55; }
+
+/* Activity cards */
+#va .act-card { display: flex; flex-direction: column; gap: 14px; }
+#va .act-card .row { display: flex; gap: 14px; align-items: center; }
+#va .act-card .btn { margin-top: auto; }
+
+/* Recording */
+#va .rec-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 820px) { #va .rec-grid { grid-template-columns: 1fr; } }
+#va .steps { margin: 0; padding-left: 1.3em; }
+#va .steps li { margin-bottom: 6px; }
+#va .passage { font-size: var(--t-xl); line-height: 1.6; color: var(--navy); margin: 0; }
+#va .scene { width: 100%; border-radius: 14px; display: block; }
+#va .prompt { font-size: var(--t-lg); font-weight: 600; color: var(--navy); margin: 16px 0 0; }
+#va .vowel { font-size: calc(var(--fs) * 3.4); font-weight: 800; color: var(--blue); text-align: center; line-height: 1; margin: 4px 0; }
+#va .flower { width: 100%; max-width: 280px; display: block; margin: 0 auto; }
+#va .flower #petals { transform-origin: 100px 96px; transition: transform .25s ease-out; }
+#va .wave { display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 150px; margin: 18px 0 14px; }
+#va .wave span { flex: 1; max-width: 12px; border-radius: 99px; background: var(--blue); height: 8%; transition: height .09s linear; }
+#va .timer { background: var(--blue-soft); border-radius: 99px; text-align: center; font-weight: 700;
+             font-size: var(--t-xl); padding: 6px; font-variant-numeric: tabular-nums; color: var(--navy); }
+#va .rec-hint { text-align: center; min-height: 3em; margin: 14px 0 6px; font-size: var(--t-lg); }
+#va .rec-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#va .rec-btns .btn { padding: 0 10px; }
+#va .demo-note { font-size: var(--t-sm); color: var(--muted); text-align: center; margin: 14px 0 0; }
+
+/* Completion */
+#va .done-mark { width: 84px; height: 84px; color: var(--teal); }
+#va .summary { list-style: none; padding: 0; margin: 0; }
+#va .summary li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+#va .summary li span:first-child { color: var(--muted); }
+#va .summary li span:last-child { font-weight: 700; text-align: right; }
+#va .pill { background: var(--blue-soft); border-radius: 14px; text-align: center; font-weight: 800; color: var(--navy);
+            font-size: var(--t-lg); padding: 10px; margin-top: 16px; }
+#va .unlock { display: flex; align-items: center; gap: 16px; background: linear-gradient(90deg, var(--teal-soft), #E3F0FB); border-radius: 16px; padding: 16px 20px; }
+#va .unlock svg { width: 64px; height: 64px; flex: none; }
+
+/* Progress */
+#va .stat b { display: block; font-size: var(--t-2xl); color: var(--navy); line-height: 1.1; }
+#va .stat span { color: var(--muted); }
+#va .insight .status { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 99px; font-size: var(--t-sm); font-weight: 600; background: var(--blue-soft); color: var(--blue-strong); }
+#va .insight svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
+#va .tag { font-size: var(--t-sm); font-weight: 600; color: #8A5A00; background: #FFF3D6; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+#va table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+#va th, #va td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+#va th { color: var(--muted); font-weight: 600; }
+#va .table-wrap { overflow-x: auto; }
+
+/* History */
+#va .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+#va .chip { min-height: 48px; padding: 0 18px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; }
+#va .chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-strong); }
+#va .hist { list-style: none; padding: 0; margin: 0; }
+#va .hist > li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; }
+#va .hist .head { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 14px; align-items: center; width: 100%; padding: 14px 18px; }
+#va .hist .head:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 16px; }
+#va .hist .grow { flex: 1; }
+#va .hist .chev { width: 24px; height: 24px; color: var(--muted); transition: transform .2s; }
+#va .hist .head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+#va .hist .body { padding: 0 18px 18px 84px; }
+#va .kv { list-style: none; padding: 0; margin: 0 0 12px; }
+#va .kv li { padding: 6px 0; }
+
+/* Profile */
+#va .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+#va .setting:first-of-type { border-top: 0; }
+#va .switch { width: 72px; height: 40px; border-radius: 99px; border: 2px solid var(--line); background: #E5EAF0; position: relative; cursor: pointer; flex: none; }
+#va .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
+#va .switch[aria-checked="true"] { background: var(--teal); border-color: var(--teal); }
+#va .switch[aria-checked="true"]::after { left: 36px; }
+#va .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+#va .seg button { min-height: 48px; padding: 0 14px; border: 0; background: var(--card); cursor: pointer; font-weight: 600; }
+#va .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+#va input[type=text], #va select { min-height: 52px; border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--card); font-size: var(--t-md); }
+#va input[type=text] { width: 100%; max-width: 360px; }
+
+/* Welcome */
+#va .welcome { flex: 1; display: grid; place-items: center; padding: 32px; overflow-y: auto; }
+#va .welcome .box { max-width: 520px; width: 100%; }
+#va .welcome .logo { width: 88px; height: 88px; margin-bottom: 12px; }
+#va .welcome label { display: block; font-weight: 700; margin: 24px 0 8px; font-size: var(--t-lg); color: var(--navy); }
+#va .welcome input { max-width: none; font-size: var(--t-lg); min-height: 60px; }
+
+/* Dialog + toast */
+#va .scrim { position: absolute; inset: 0; background: rgba(15, 43, 70, .45); display: grid; place-items: center; padding: 20px; z-index: 5; }
+#va .dialog { background: var(--card); border-radius: 18px; padding: 26px; max-width: 460px; }
+#va .dialog .row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+#va .toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 22px; border-radius: 12px; font-weight: 600; z-index: 6; }
+
+/* Connection badge, checkbox, measurements, errors */
+#va .mode { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 600; border-radius: 99px; padding: 4px 14px; background: #FFF3D6; color: #7A4F00; }
+#va .mode.live { background: var(--teal-soft); color: #0B6159; }
+#va .mode::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+#va .welcome label.checkrow { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0 0; font-weight: 400; font-size: var(--t-md); color: var(--ink); cursor: pointer; }
+#va .checkrow input { width: 26px; height: 26px; margin: 2px 0 0; flex: none; accent-color: var(--blue); }
+#va details.measures { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 6px; }
+#va details.measures summary { cursor: pointer; font-weight: 700; color: var(--blue); min-height: 44px; display: flex; align-items: center; }
+#va .error-box { background: #FDECEC; color: #6E1519; border-radius: 12px; padding: 14px 16px; margin: 6px 0 14px; }
+
+/* Eyes & hands */
+#va .tile-eye { background: var(--teal-soft); color: #138A7E; }
+#va .tile-hand { background: #FBE6EE; color: #B0476E; }
+#va .due { font-size: var(--t-sm); font-weight: 700; color: #7A4F00; background: #FFF3D6; border-radius: 99px; padding: 4px 12px; white-space: nowrap; }
+#va .note { background: #FFF8E6; border-radius: 12px; padding: 12px 16px; margin: 12px 0 0; }
+#va h3.sect { font-size: var(--t-lg); margin: 26px 0 10px; }
+#va .cam-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #E9EEF4; }
+#va .cam-wrap video, #va .cam-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#va .cam-wrap img { object-fit: contain; background: #fff; }
+#va .cam-wrap video.mirror { transform: scaleX(-1); }
+#va .cam-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); text-align: center; padding: 20px; }
+#va .cam-empty svg { width: 44px; height: 44px; }
+#va .spiral { width: 100%; max-width: 520px; aspect-ratio: 1; display: block; margin: 0 auto; touch-action: none; background: #fff; border-radius: 14px; border: 1px solid var(--line); cursor: crosshair; }
+#va .steps-tabs { display: flex; gap: 10px; margin: 0 0 18px; flex-wrap: wrap; }
+#va .stab { padding: 8px 16px; border-radius: 99px; background: var(--card); border: 2px solid var(--line); font-weight: 600; color: var(--muted); }
+#va .stab.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-strong); }
+#va .stage { position: absolute; inset: 0; z-index: 4; background: #F3F7FB; overflow: hidden; }
+#va .stage-msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: min(90%, 760px); text-align: center; font-size: var(--t-xl); font-weight: 700; color: var(--navy); }
+#va .bfly { position: absolute; left: 50%; top: 50%; width: 104px; height: 104px; margin: -52px 0 0 -52px; }
+#va .bfly svg { width: 100%; height: 100%; overflow: visible; }
+#va .bfly .wing { transform-origin: 32px 32px; animation: va-flap .35s ease-in-out infinite alternate; }
+@keyframes va-flap { to { transform: scaleX(.55); } }
+#va .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; color: var(--muted); font-weight: 600; }
+#va .stage-face { color: #A3262A; flex: 1; text-align: center; }
+#va:fullscreen { border-radius: 0; border: 0; max-width: none; }
+
+/* Insight pages + weekly check-in */
+#va .split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+#va .grid-2.even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 820px) { #va .split2, #va .grid-2.even { grid-template-columns: 1fr; } }
+#va .insight { display: flex; flex-direction: column; }
+#va .insight .status { align-self: flex-start; }
+#va .insight .more { margin-top: auto; width: 100%; min-height: 52px; font-size: var(--t-md); }
+#va .report-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: linear-gradient(100deg, #FFF4D6, #E6F0FB); border-radius: 18px; padding: 18px 22px; margin-bottom: 22px; }
+#va .report-cta .sun, #va .hero-sun { width: 64px; height: 64px; flex: none; }
+#va .report-cta b { font-size: var(--t-lg); color: var(--navy); }
+#va .hero { display: flex; gap: 20px; align-items: center; background: linear-gradient(100deg, #FFF4D6, #E6F0FB); border-radius: 20px; padding: 22px 26px; margin-top: 10px; }
+#va .hero-sun { width: 84px; height: 84px; }
+#va .ins-head { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+#va .pill-status { display: inline-block; padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: var(--t-sm); background: var(--blue-soft); color: var(--blue-strong); }
+#va .pill-status.good { background: #E3F5EA; color: #1B6B43; }
+#va .pill-status.soft { background: #FFF3D6; color: #7A4F00; }
+#va .pill-status.warn { background: #FDE8DA; color: #8A3A0C; }
+#va .stat small { font-size: var(--t-md); font-weight: 600; color: var(--muted); margin-left: 4px; }
+#va .stat > span:first-child { display: block; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+#va .story p { font-size: var(--t-lg); margin: 8px 0 0; }
+#va .plain dl { margin: 0; }
+#va .plain dt { font-weight: 800; color: var(--navy); margin-top: 14px; }
+#va .plain dd { margin: 4px 0 0; font-size: var(--t-lg); line-height: 1.55; }
+#va .bigchart { width: 100%; height: auto; display: block; margin-top: 8px; }
+#va .chart-empty { background: var(--bg); border-radius: 12px; padding: 30px; text-align: center; color: var(--muted); margin-top: 8px; }
+#va .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--t-sm); color: var(--muted); margin-top: 6px; }
+#va .legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+#va .lg-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blue); opacity: .45; }
+#va .lg-dot.teal { background: var(--teal); opacity: 1; }
+#va .lg-line { width: 22px; height: 4px; border-radius: 2px; background: var(--navy); }
+#va .lg-band { width: 22px; height: 12px; border-radius: 3px; background: var(--blue-soft); border: 1px solid #C9DBF0; }
+#va .howto { background: var(--bg); border-radius: 12px; padding: 12px 16px; margin: 12px 0 0; }
+#va .bul { margin: 0; padding-left: 1.2em; }
+#va .bul li { margin-bottom: 6px; }
+#va details.numbers summary { cursor: pointer; font-weight: 700; color: var(--blue); min-height: 44px; display: flex; align-items: center; }
+#va .wins ul { list-style: none; padding: 0; margin: 0; }
+#va .wins li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-lg); }
+#va .wins li:first-child { border-top: 0; }
+#va .wins li svg { width: 30px; height: 30px; flex: none; }
+#va .scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#va .seg-step { border-radius: 10px; padding: 10px 8px; text-align: center; font-size: var(--t-sm); font-weight: 600; color: var(--muted); background: #F0F3F6; border: 3px solid transparent; }
+#va .seg-step.on { color: var(--navy); font-weight: 800; }
+#va .seg-step.lv0.on { background: #E3F5EA; border-color: #2E9E66; }
+#va .seg-step.lv1.on { background: #E6F0FB; border-color: #2F6FB5; }
+#va .seg-step.lv2.on { background: #FFF3D6; border-color: #D9930D; }
+#va .seg-step.lv3.on { background: #FDE8DA; border-color: #C2571A; }
+#va .level { border-radius: 18px; padding: 20px 22px; display: flex; gap: 18px; align-items: flex-start; }
+#va .level svg.lv { width: 56px; height: 56px; flex: none; }
+#va .level h3 { font-size: var(--t-xl); }
+#va .level p { font-size: var(--t-lg); }
+#va .level.lv0 { background: #E3F5EA; } #va .level.lv0 h3 { color: #1B6B43; }
+#va .level.lv1 { background: #E6F0FB; } #va .level.lv1 h3 { color: #1F4F86; }
+#va .level.lv2 { background: #FFF3D6; } #va .level.lv2 h3 { color: #6E4700; }
+#va .level.lv3 { background: #FDE8DA; } #va .level.lv3 h3 { color: #7E340B; }
+#va .changes, #va .areas { list-style: none; padding: 0; margin: 10px 0 0; }
+#va .changes li, #va .areas li { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#va .changes .grow, #va .areas .grow { flex: 1; min-width: 220px; }
+#va .fine { background: #F4F6F8; }
+
+/* Welcome, tour, baseline */
+#va .home-hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(100deg, #FFF4D6, #E6F0FB); border-radius: 20px; padding: 20px 26px; margin-bottom: 22px; }
+#va .home-hero h1 { margin: 2px 0 4px; }
+#va .home-hero .hero-sun { width: 76px; height: 76px; }
+#va .eyebrow { font-weight: 800; color: #0E7C72; font-size: var(--t-sm); text-transform: uppercase; letter-spacing: .04em; }
+#va .card-title { color: var(--navy); font-size: var(--t-xl); margin: 4px 0 8px; }
+#va .bl-card { border: 3px solid var(--teal); }
+#va .gs { margin-bottom: 22px; }
+#va .gs ol, #va .bl-steps { list-style: none; padding: 0; margin: 8px 0 0; }
+#va .gs li, #va .bl-steps li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#va .gs .grow, #va .bl-steps .grow { flex: 1; min-width: 200px; }
+#va .num { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--blue-soft); color: var(--blue-strong); flex: none; }
+#va .num svg { width: 26px; height: 26px; }
+#va .num.ok { background: var(--teal); color: #fff; }
+#va li.done b { color: var(--muted); }
+#va .bl-steps li.next { background: #F2FAF8; border-radius: 14px; padding-left: 10px; padding-right: 10px; }
+#va .bl-actions { display: flex; gap: 6px; align-items: center; }
+#va .bl-banner { background: var(--teal-soft); color: #0B6159; font-weight: 700; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; }
+#va .good-callout { background: #E3F5EA; color: #1B6B43; margin-top: 16px; }
+#va .good-callout details.measures { border-top-color: #BFE3CD; font-weight: 400; color: var(--ink); }
+#va .band-art { width: 100%; max-width: 420px; height: auto; display: block; }
+#va .hello { max-width: 760px; margin: 24px auto; text-align: center; }
+#va .hello .hero-sun { width: 110px; height: 110px; margin: 0 auto 10px; }
+#va .hello-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; text-align: left; }
+#va .choice { padding: 22px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); cursor: pointer; min-height: 130px; text-align: left; }
+#va .choice.main { border-color: var(--blue); background: var(--blue-soft); }
+#va .choice:hover { border-color: var(--blue); }
+#va .choice b { display: block; font-size: var(--t-xl); color: var(--navy); margin-bottom: 6px; }
+#va .choice span { color: var(--muted); }
+@media (max-width: 820px) { #va .hello-choices { grid-template-columns: 1fr; } #va .home-hero .hero-sun { display: none; } }
+#va .tour { position: absolute; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 32px)); background: var(--card); border-radius: 20px; box-shadow: 0 14px 44px rgba(15, 43, 70, .4); padding: 18px 24px 20px; z-index: 8; }
+#va .tour.at-bottom { bottom: 18px; }
+#va .tour.at-top { top: 92px; }
+#va .tour-top { display: flex; justify-content: space-between; align-items: center; }
+#va .tour-body { display: flex; gap: 16px; align-items: flex-start; }
+#va .tour-art { width: 64px; height: 64px; flex: none; }
+#va .tour-art svg { width: 100%; height: 100%; }
+#va .tour-mic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--blue-soft); color: var(--blue); }
+#va .tour-mic svg { width: 36px; height: 36px; }
+#va .tour h2 { color: var(--navy); font-size: var(--t-xl); margin: 2px 0 6px; }
+#va .tour p { font-size: var(--t-lg); margin: 0; }
+#va .tour-dots { display: flex; gap: 6px; margin: 14px 0; }
+#va .tour-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+#va .tour-dots span.on { background: var(--blue); width: 26px; border-radius: 6px; }
+#va .tour-btns { display: flex; justify-content: space-between; gap: 12px; }
+#va .tour-scrim { position: absolute; inset: 0; background: rgba(15, 43, 70, .45); z-index: 5; }
+#va .tour-spot { position: relative; z-index: 6; border-radius: 14px; box-shadow: 0 0 0 4px #F2B530, 0 0 0 9999px rgba(15, 43, 70, .45) !important; }
+
+/* Header full-screen button; full-window layout in its own tab */
+#va .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#va .fs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--navy); font-weight: 600; cursor: pointer; }
+#va .fs-btn svg { width: 22px; height: 22px; }
+#va .fs-btn:hover { border-color: var(--blue); }
+#va.standalone { height: 100vh; max-width: none; border: 0; border-radius: 0; }
+#va.standalone main { padding-left: max(36px, calc((100% - 1240px) / 2)); padding-right: max(36px, calc((100% - 1240px) / 2)); }
+#va.standalone .top { padding-left: max(24px, calc((100% - 1290px) / 2)); padding-right: max(24px, calc((100% - 1290px) / 2)); }
+
+#va .welcome .sample-style { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0 0 38px; }
+#va .welcome .sample-style label { margin: 0; font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
+#va .welcome .sample-style select { min-height: 44px; font-size: var(--t-sm); }
+
+/* Reduce motion (system setting or Profile toggle) */
+#va.va-still *, #va.va-still *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #va *, #va *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body style="margin:0;padding:12px;background:#fff">
+
+<div id="va">
+  <!-- Welcome / login -->
+  <section class="welcome" id="va-welcome">
+    <div class="box">
+      <div class="logo" data-icon="logo"></div>
+      <h1>Welcome to Trace</h1>
+      <p class="lead">A few minutes a day of friendly practice for your voice, eyes and hands.</p>
+      <form id="va-login">
+        <label for="va-name">What should we call you?</label>
+        <input type="text" id="va-name" autocomplete="given-name" placeholder="Your first name">
+        <label class="checkrow"><input type="checkbox" id="va-sample" checked>
+          <span>Fill in a few weeks of sample history so I can explore every screen. <span class="sub">Turn this off when testing your real voice, so charts use only real recordings.</span></span></label>
+        <div class="sample-style" id="va-sample-style"><label for="va-scenario0">Sample history style</label>
+          <select id="va-scenario0"><option value="steady">Mostly steady, slowly improving</option><option value="week">One off week</option>
+            <option value="one">A lasting change in one area</option><option value="several">Lasting changes in several areas</option></select></div>
+        <div style="margin-top:20px"><button class="btn big" type="submit">Continue</button></div>
+      </form>
+      <p style="margin-top:18px"><span class="mode" id="va-mode">Checking voice analysis&hellip;</span></p>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <div id="va-shell" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <header class="top">
+      <div class="brand"><span data-icon="logo"></span><span>Trace</span></div>
+      <div class="top-right"><nav aria-label="Main">
+        <button data-tab="home">Home</button>
+        <button data-tab="activities">Activities</button>
+        <button data-tab="progress">Progress</button>
+        <button data-tab="history">History</button>
+        <button data-tab="profile">Profile</button>
+      </nav>
+      <button class="fs-btn" id="va-fs" aria-pressed="false" title="Full screen"><span data-icon="expand"></span><span id="va-fs-label">Full screen</span></button></div>
+    </header>
+    <main id="va-view" tabindex="-1"></main>
+  </div>
+
+  <div class="scrim" id="va-scrim" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="va-dlg-title">
+      <h2 id="va-dlg-title" style="color:var(--navy)"></h2>
+      <p id="va-dlg-text"></p>
+      <div class="row">
+        <button class="btn secondary" id="va-dlg-cancel">Cancel</button>
+        <button class="btn danger" id="va-dlg-ok"></button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="va-toast" role="status" hidden></div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* =========================================================================
+   1. ICONS & PICTURES (simple inline SVG so nothing has to be downloaded)
+   ========================================================================= */
+const SV = (inner, vb = "0 0 24 24") =>
+  `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const ICON = {
+  reading: SV('<path d="M3 5.5c3-1.2 6-1.2 9 1v13c-3-2.2-6-2.2-9-1z"/><path d="M21 5.5c-3-1.2-6-1.2-9 1v13c3-2.2 6-2.2 9-1z"/>'),
+  sound: SV('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  story: SV('<path d="M4 5h16v11H10l-6 4z"/><path d="M8 9h8M8 12h5"/>'),
+  lock: SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  check: SV('<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),
+  chev: SV('<path d="M6 9l6 6 6-6"/>'),
+  mic: SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  play: SV('<path d="M7 5l12 7-12 7z"/>'),
+  pause: SV('<path d="M8 5v14M16 5v14"/>'),
+  stop: SV('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  eye: SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  expand: SV('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  hand: SV('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'),
+  pen: SV('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'),
+  camera: SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  upload: SV('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'),
+};
+function star(filled) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"
+    fill="${filled ? "var(--gold)" : "none"}" stroke="${filled ? "var(--gold)" : "#C9D3DD"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function medal(color, earned) {
+  const c = earned ? color : "#C3CCD6";
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h6l4 12h-6zM32 4h-6l-4 12h6z" fill="${earned ? "#9BB8DA" : "#DDE3E9"}"/>
+    <circle cx="24" cy="30" r="14" fill="${c}"/><circle cx="24" cy="30" r="9.5" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+    <path d="M24 24.5l1.8 3.7 4 .5-2.9 2.8.7 4L24 33.6l-3.6 1.9.7-4-2.9-2.8 4-.5z" fill="#fff"/></svg>`;
+}
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2F6FB5"/>
+  <path d="M7 25c4-9 7-9 9-3s5 6 8-4 6-6 9 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="33" cy="18" r="3.4" fill="#F2B530"/></svg>`;
+
+function flowerSVG() {
+  const petals = [0, 60, 120, 180, 240, 300].map(a =>
+    `<ellipse cx="100" cy="58" rx="22" ry="40" fill="url(#pg)" transform="rotate(${a} 100 96)"/>`).join("");
+  return `<svg class="flower" viewBox="0 0 200 230" role="img" aria-label="A flower that opens as you hold the sound">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9B4F0"/><stop offset="1" stop-color="#8C6AD0"/></linearGradient></defs>
+    <path d="M100 120 C100 160 98 190 100 226" stroke="#4E9A5B" stroke-width="6" fill="none"/>
+    <path d="M100 185 C80 170 62 172 52 182 C70 192 86 192 100 185z" fill="#66B06F"/>
+    <path d="M100 165 C120 150 138 152 148 162 C130 172 114 172 100 165z" fill="#66B06F"/>
+    <g id="petals" style="transform:scale(.3)">${petals}</g>
+    <circle cx="100" cy="96" r="15" fill="#F2B530"/>
+  </svg>`;
+}
+function forestSVG() {
+  const tree = (x, s) => `<path d="M${x} ${150 - 70 * s}l${-22 * s} ${70 * s}h${44 * s}z" fill="#3E7B4F"/>`;
+  return `<svg class="scene" viewBox="0 0 400 220" role="img" aria-label="A trail winding through a pine forest toward mountains">
+    <rect width="400" height="220" fill="#DDEFF8"/>
+    <path d="M0 120 L80 50 L150 110 L230 40 L320 105 L400 60 V220 H0z" fill="#9FB8C9"/>
+    <path d="M0 140 Q200 110 400 140 V220 H0z" fill="#8CC08A"/>
+    <ellipse cx="300" cy="150" rx="70" ry="10" fill="#7DB6D6"/>
+    ${[20, 55, 90, 330, 365].map((x, i) => tree(x, 1 + (i % 2) * .25)).join("")}
+    <path d="M150 220 Q190 175 210 150 Q218 140 230 138 L238 140 Q228 150 226 160 Q215 190 240 220z" fill="#D9C08F"/>
+    ${[110, 280].map(x => tree(x, .8)).join("")}
+  </svg>`;
+}
+const SCENES = {
+  beach: `<svg class="scene" viewBox="0 0 400 220" role="img" aria-label="A sunny beach with an umbrella and gentle waves">
+    <rect width="400" height="220" fill="#DDF0FA"/><circle cx="330" cy="50" r="26" fill="#F7C948"/>
+    <rect y="110" width="400" height="50" fill="#7DB6D6"/><path d="M0 120 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none"/>
+    <rect y="155" width="400" height="65" fill="#EAD7A8"/><path d="M120 200 V120" stroke="#6B5B4B" stroke-width="4"/>
+    <path d="M60 125 Q120 70 180 125z" fill="#E86A5A"/><rect x="200" y="180" width="70" height="10" rx="3" fill="#2F6FB5"/></svg>`,
+  kitchen: `<svg class="scene" viewBox="0 0 400 220" role="img" aria-label="A kitchen table set with a teapot, cups and a pie">
+    <rect width="400" height="220" fill="#FBF1E4"/><rect x="40" y="30" width="110" height="80" rx="6" fill="#CFE6F5" stroke="#B08A5B" stroke-width="6"/>
+    <rect y="140" width="400" height="80" fill="#C99A6B"/><rect x="0" y="132" width="400" height="14" fill="#E9D3B3"/>
+    <ellipse cx="200" cy="128" rx="38" ry="8" fill="#D8C2A0"/><path d="M172 128 Q172 92 200 92 Q228 92 228 128z" fill="#2F6FB5"/>
+    <path d="M228 108 Q248 102 246 118" stroke="#2F6FB5" stroke-width="6" fill="none"/><circle cx="200" cy="88" r="5" fill="#2F6FB5"/>
+    <rect x="270" y="112" width="26" height="22" rx="4" fill="#fff" stroke="#9AA9B8" stroke-width="2"/><rect x="104" y="112" width="26" height="22" rx="4" fill="#fff" stroke="#9AA9B8" stroke-width="2"/>
+    <ellipse cx="330" cy="130" rx="34" ry="8" fill="#E8B35A"/></svg>`,
+  garden: `<svg class="scene" viewBox="0 0 400 220" role="img" aria-label="A garden with a bench, a path and flowers">
+    <rect width="400" height="220" fill="#E4F3EA"/><rect y="130" width="400" height="90" fill="#9CCB8F"/>
+    <path d="M170 220 Q200 170 230 130 L250 130 Q225 170 240 220z" fill="#E3D3B0"/>
+    <rect x="280" y="120" width="80" height="10" rx="3" fill="#8A6A48"/><rect x="286" y="130" width="6" height="22" fill="#8A6A48"/><rect x="348" y="130" width="6" height="22" fill="#8A6A48"/><rect x="280" y="100" width="80" height="8" rx="3" fill="#8A6A48"/>
+    ${[40, 70, 100, 130, 60, 110].map((x, i) => `<path d="M${x} 190 V${160 - (i % 3) * 8}" stroke="#4E9A5B" stroke-width="3"/><circle cx="${x}" cy="${156 - (i % 3) * 8}" r="9" fill="${["#E86A8A", "#F2B530", "#A486DE"][i % 3]}"/>`).join("")}
+    <circle cx="70" cy="50" r="22" fill="#F7C948" opacity=".8"/></svg>`,
+};
+const BALLOON = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c-12 0-20 9-20 20 0 12 11 20 17 26h6c6-6 17-14 17-26C52 13 44 4 32 4z" fill="#E86A5A"/>
+  <path d="M32 4c-5 0-8 9-8 20 0 12 4 20 5 26h6c1-6 5-14 5-26 0-11-3-20-8-20z" fill="#F2B530"/><rect x="27" y="54" width="10" height="8" rx="2" fill="#8A6A48"/>
+  <path d="M29 50l-1 4M35 50l1 4" stroke="#8A6A48" stroke-width="1.5"/></svg>`;
+
+/* =========================================================================
+   2. CONTENT
+   ========================================================================= */
+const ACT = {
+  reading: { name: "Reading Adventure", does: "Read a short passage aloud", quest: "Read Aloud", mins: "about 2 min" },
+  sound:   { name: "Sound Explorer",    does: "Hold a comfortable vowel sound", quest: "Sustain a Sound", mins: "about 1 min" },
+  story:   { name: "Story Time",        does: "Talk about your own stories and memories", quest: "Tell a Story", mins: "about 2 min" },
+  eye:     { name: "Butterfly Watch",   does: "Follow a butterfly with your eyes", quest: "Eye Check", mins: "about 1 min", every: 7 },
+  hand:    { name: "Writing Desk",      does: "Trace a spiral and write one short sentence", quest: "Handwriting Check", mins: "about 3 min", every: 14 },
+};
+const ORDER = ["reading", "sound", "story"];          // the Daily Voice Quest
+const CHECKS = ["eye", "hand"];                       // check-ins: weekly / every two weeks
+const ALL = [...ORDER, ...CHECKS];
+const SOUND_GOAL = 10; // seconds for a full bloom
+
+const CHAPTERS = [
+  { title: "The Morning Walk", text: "I tied my shoes, opened the front door, and stepped into the cool morning air. The street was quiet. A neighbor waved from her porch, and a dog trotted past with a stick in its mouth. I smiled and set off toward the hills at the edge of town." },
+  { title: "The Forest Trail", text: "The path curved gently between tall pine trees. Sunlight came through the branches in long golden lines. A small stream ran beside the trail, and I could hear it splashing over the stones. I stopped, took a deep breath, and listened to a bird calling somewhere above me." },
+  { title: "The Quiet Lake", text: "At the end of the trail, the trees opened up to a wide, still lake. The water was so calm that it looked like a mirror. Two ducks drifted near the shore. I sat on a flat rock, unwrapped my sandwich, and watched the clouds float across the water." },
+  { title: "The Old Stone Bridge", text: "On the way back, I found an old stone bridge covered in green moss. Someone had carved two initials into the railing long ago. I wondered who they were, and whether they had walked here on a morning just like this one." },
+  { title: "Home Before Dark", text: "The sky turned orange and pink as I came down the hill. My legs were tired, but my mind felt clear. When I reached my front door, I turned around once more to look at the hills. Tomorrow, I thought, I will come back." },
+];
+const STORIES = [
+  { title: "A day at the beach", scene: "beach", prompt: "Tell me about a trip to the beach or a lake. Who was with you, and what do you remember most?" },
+  { title: "Around the kitchen table", scene: "kitchen", prompt: "Tell me about a meal you remember well. Who cooked, and what was on the table?" },
+  { title: "A garden in bloom", scene: "garden", prompt: "Tell me about a garden or park you loved. What did it look and smell like?" },
+];
+const STEPS = {
+  reading: ["Press Start.", "Read the passage aloud at your normal pace.", "Press Finish when you reach the end."],
+  sound: ["Take a comfortable breath.", "Press Start and say \u201Cahh\u201D at a normal volume.", "Hold it as long as feels comfortable. It stops by itself when you finish."],
+  story: ["Look at the picture and read the question.", "Press Start and talk for as long as you like.", "There are no wrong answers. Press Finish when you're done."],
+};
+
+/* =========================================================================
+   3. SAMPLE DATA ("dummy speech biomarkers")
+   ========================================================================= */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rand = mulberry32(20261118);
+const gauss = () => { let u = 0, v = 0; while (!u) u = rand(); while (!v) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const around = (mean, sd, dp = 2) => +(mean + gauss() * sd).toFixed(dp);
+
+/*  Made-up but realistic numbers, used for the sample history and in preview mode.
+    Real numbers come from openSMILE in Python: see analyzeRecording() in section 7.  */
+function sampleMeasures(activity, seconds, hold) {
+  if (activity === "eye") return { fixStab: around(2.3, .3), intrusions: around(1.4, .4, 1), pursuitGain: around(.86, .05),
+    pursuitLag: around(140, 25, 0), pursuitFit: around(93, 3, 0), catchUp: around(1.8, .5, 1), sacLatency: around(268, 22, 0),
+    sacAccuracy: around(85, 4, 0), sacTrials: 10, blinkRate: around(15, 3, 0) };
+  if (activity === "hand") return { spiralError: around(2.9, .4), tremor: around(.34, .05), tremorHz: null, spiralTime: around(26, 4, 1),
+    penLifts: Math.max(0, Math.round(around(1, 1, 0))), sizeCV: around(17, 2.5, 1), slantDeg: around(9, 2, 1), slantSD: around(8, 1.5, 1),
+    baselineWobble: around(9, 1.5, 1), lineDrift: around(1, .6, 1) };
+  const m = { loudness: around(0.78, 0.06), hnr: around(12, 1.2, 1) };
+  if (activity === "sound") {
+    m.jitter = around(1.3, 0.15);      // % pitch wobble       (jitterLocal)
+    m.shimmer = around(0.85, 0.08);    // dB volume wobble     (shimmerLocaldB)
+    m.hold = +(hold != null ? hold : seconds).toFixed(1);  // longest unbroken voice, seconds
+  } else {
+    m.pitchVar = around(activity === "reading" ? 2.6 : 3.0, 0.25); // semitones (F0 std dev)
+    m.pause = around(activity === "reading" ? 0.42 : 0.55, 0.05);  // mean pause, seconds
+  }
+  return m;
+}
+
+const DAY_MS = 864e5;
+const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const startOfWeek = d => { const x = startOfDay(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const sameDay = (a, b) => startOfDay(a).getTime() === startOfDay(b).getTime();
+let uidN = 0; const uid = () => "s" + (++uidN);
+
+const S = {
+  name: "", tab: "home", sessions: [], chapter: 1, storyCount: 0,
+  settings: { reminders: true, time: "10:00 AM", keep: "1 year", text: "large", contrast: false, still: false, streaks: true },
+  histFilter: "all", detailsOpen: false, scenario: "steady",
+  bl: { done: false, run: null, useRun: null, skipped: {}, finishedAt: null }, onboarded: false, tourDone: false, gsHidden: false,
+};
+
+function seedHistory() {
+  const today = startOfDay(new Date()), wk = startOfWeek(today);
+  let reads = 0, stories = 0;
+  for (let back = 69; back >= 1; back--) {
+    const day = new Date(today); day.setDate(day.getDate() - back);
+    const n = day >= wk ? (rand() < .5 ? 1 : 2) : (rand() < .62 ? (rand() < .3 ? 2 : 1) : 0);
+    const acts = [...ORDER].sort(() => rand() - .5).slice(0, n);
+    acts.forEach((a, i) => {
+      const t = new Date(day); t.setHours(9 + i * 4 + Math.floor(rand() * 2), Math.floor(rand() * 60));
+      const secs = a === "sound" ? Math.min(9.6, around(7.8, 1.1, 1)) : a === "reading" ? 55 + rand() * 50 : 70 + rand() * 90;
+      const s = { id: uid(), date: t, activity: a, seconds: secs, m: sampleMeasures(a, secs), source: "sample", back };
+      if (a === "reading") s.detail = "Chapter " + ((reads++ % 5) + 1) + ": " + CHAPTERS[(reads - 1) % 5].title;
+      if (a === "story") s.detail = STORIES[stories++ % 3].title;
+      if (a === "sound") s.detail = "Held \u201Cahh\u201D for " + s.m.hold + " sec";
+      markBaseline(s); S.sessions.push(s);
+    });
+  }
+  [...[68, 54, 40, 26, 12].map(b => [b, "hand"]), ...[64, 57, 50, 43, 36, 29, 22, 15, 8].map(b => [b, "eye"])].forEach(([back, a]) => {
+    const t = new Date(today); t.setDate(t.getDate() - back); t.setHours(15, 20);
+    S.sessions.push({ id: uid(), date: t, activity: a, seconds: a === "eye" ? 64 : 160, m: sampleMeasures(a), source: "sample", back,
+      detail: a === "eye" ? "Warm-up, hold still, follow and jump" : "Spiral and paper sample" });
+  });
+  shapeSamples();
+  S.chapter = reads % 5;            // index of the chapter to read next
+  S.storyCount = stories;
+  S.sessions.sort((a, b) => a.date - b.date);
+}
+
+/* =========================================================================
+   4. DERIVED NUMBERS (weekly tracker, quest, badges, baselines)
+   ========================================================================= */
+function weekDays() {
+  const wk = startOfWeek(new Date()), out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(wk); d.setDate(d.getDate() + i);
+    const ss = S.sessions.filter(s => sameDay(s.date, d));
+    out.push({ date: d, count: ss.length, minutes: ss.reduce((a, s) => a + s.seconds, 0) / 60, today: sameDay(d, new Date()) });
+  }
+  return out;
+}
+const thisWeek = () => S.sessions.filter(s => s.date >= startOfWeek(new Date()));
+const thisMonth = () => { const n = new Date(); return S.sessions.filter(s => s.date.getMonth() === n.getMonth() && s.date.getFullYear() === n.getFullYear()); };
+const daysThisWeek = () => weekDays().filter(d => d.count).length;
+const questDone = () => Object.fromEntries(ORDER.map(a => [a, S.sessions.some(s => s.activity === a && sameDay(s.date, new Date()))]));
+const starsToday = () => Object.values(questDone()).filter(Boolean).length;
+function streak() {
+  let n = 0; const d = startOfDay(new Date());
+  if (!S.sessions.some(s => sameDay(s.date, d))) d.setDate(d.getDate() - 1);
+  while (S.sessions.some(s => sameDay(s.date, d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function maxDaysInAWeek(ss) {
+  const weeks = {};
+  ss.forEach(s => { const k = startOfWeek(s.date).getTime(); (weeks[k] = weeks[k] || new Set()).add(startOfDay(s.date).getTime()); });
+  return Math.max(0, ...Object.values(weeks).map(x => x.size));
+}
+const BADGES = [
+  { id: "first", name: "First Steps", desc: "Finish your first activity", color: "#2F6FB5", test: ss => ss.length >= 1 },
+  { id: "explorer", name: "Explorer", desc: "Try all three activities", color: "#1FA79A", test: ss => new Set(ss.map(s => s.activity)).size === 3 },
+  { id: "steady", name: "Steady Week", desc: "Practice 4 days in one week", color: "#7656C4", test: ss => maxDaysInAWeek(ss) >= 4 },
+  { id: "twenty", name: "Twenty Sessions", desc: "Finish 20 activities", color: "#B86A12", test: ss => ss.length >= 20 },
+  { id: "bloom", name: "Full Bloom", desc: "Hold a sound for 10 seconds", color: "#A486DE", test: ss => ss.some(s => (s.m.hold || 0) >= SOUND_GOAL) },
+  { id: "story", name: "Storyteller", desc: "Tell 12 stories", color: "#E86A5A", test: ss => ss.filter(s => s.activity === "story").length >= 12 },
+  { id: "eyes", name: "Sharp Eyes", desc: "Finish an eye check", color: "#138A7E", test: ss => ss.some(s => s.activity === "eye") },
+  { id: "pen", name: "Steady Hand", desc: "Finish a handwriting check", color: "#B0476E", test: ss => ss.some(s => s.activity === "hand") },
+];
+const earnedIds = () => new Set(BADGES.filter(b => b.test(S.sessions)).map(b => b.id));
+
+const METRICS = [
+  { key: "pitchVar", name: "Pitch variation", unit: "semitones", from: "reading", fromLabel: "Reading Adventure",
+    plain: "How much your voice rises and falls while you read." },
+  { key: "jitter", name: "Vocal steadiness (jitter)", unit: "%", from: "sound", fromLabel: "Sound Explorer",
+    plain: "Tiny wobbles in pitch while you hold a sound." },
+  { key: "shimmer", name: "Amplitude variation (shimmer)", unit: "dB", from: "sound", fromLabel: "Sound Explorer",
+    plain: "Tiny wobbles in volume while you hold a sound." },
+  { key: "loudness", name: "Voice loudness", unit: "", from: "all", fromLabel: "all activities",
+    plain: "How strongly your voice comes through. Your microphone affects this too." },
+  { key: "pause", name: "Speech pacing and pauses", unit: "sec", from: "reading", fromLabel: "Reading Adventure", preview: true, previewNote: "This is an early measure: it counts quiet gaps longer than a quarter second.",
+    plain: "The usual length of pauses between phrases." },
+  { key: "fixStab", domain: "eyes", name: "Gaze steadiness", unit: "% of screen", from: "eye", fromLabel: "Butterfly Watch",
+    plain: "How much your gaze wanders while you look at a still butterfly. Lower means steadier." },
+  { key: "pursuitGain", domain: "eyes", name: "Smooth following", unit: "", from: "eye", fromLabel: "Butterfly Watch",
+    plain: "How well your eyes keep pace with the floating butterfly. 1.0 means exactly in step." },
+  { key: "sacLatency", domain: "eyes", name: "Eye reaction time", unit: "ms", from: "eye", fromLabel: "Butterfly Watch",
+    plain: "How quickly your eyes move after the butterfly jumps." },
+  { key: "spiralError", domain: "hand", name: "Spiral tracing", unit: "% off the line", from: "hand", fromLabel: "Writing Desk",
+    plain: "How far your line strayed from the guide spiral, on average. Lower means closer." },
+  { key: "tremor", domain: "hand", name: "Hand steadiness", unit: "% wobble", from: "hand", fromLabel: "Writing Desk",
+    plain: "Small, quick wobbles in your spiral line. A mouse hides most wobble and a finger or stylus shows more, so use the same one each time." },
+  { key: "sizeCV", domain: "hand", name: "Writing size consistency", unit: "% variation", from: "hand", fromLabel: "the paper sample", preview: true,
+    previewNote: "This is an early measure from the photo, so a clear, well-lit picture matters.",
+    plain: "How much the height of your writing varies on paper. Lower means more even." },
+];
+/* Extra, plain-language detail for each insight page.
+   better: +1 = higher is better, -1 = lower is better. hi/lo: words for a higher/lower result.
+   minSd: the smallest "usual range" half-width, so tiny normal wobbles aren't treated as changes. */
+const MORE = {
+  pitchVar: { better: 1, hi: "more expressive", lo: "flatter", minSd: .2,
+    what: "How much your voice goes up and down in pitch while you read or tell a story. It's measured in semitones, the steps between neighbouring notes on a piano.",
+    why: "A voice that rises and falls sounds lively and is easier to follow. Some health conditions can slowly make a voice flatter, so a steady or rising number is a good sign.",
+    way: "Some ups and downs from day to day are normal.",
+    affects: ["The passage or story: exciting stories bring out more expression", "Feeling tired or unwell", "Reading more slowly or carefully than usual"],
+    tips: ["Read as if you were reading to a grandchild", "Do your reading at about the same time of day"] },
+  jitter: { better: -1, hi: "less steady", lo: "steadier", minSd: .12,
+    what: "Tiny, very fast wobbles in pitch while you hold an “ahh” sound. The percentage shows how much each vibration of your voice differs from the one before it.",
+    why: "Steady vocal cords make a smooth, clear tone. Changes can come from a cold or a dry throat, and also from the small muscles and nerves that control the voice.",
+    way: "Most voices are between about 0.5% and 2%.",
+    affects: ["A cold, allergies or a dry throat", "Holding the sound very softly or very loudly", "Background noise"],
+    tips: ["Have a sip of water first", "Hold the sound at a comfortable, everyday volume"] },
+  shimmer: { better: -1, hi: "less steady", lo: "steadier", minSd: .07,
+    what: "Tiny, very fast wobbles in loudness while you hold an “ahh” sound, measured in decibels (dB), the unit for loudness.",
+    why: "A steady, even tone shows good breath support and voice control. Like jitter, it can change with a cold, a dry throat or tiredness.",
+    way: "Small changes are normal from day to day.",
+    affects: ["A cold or a dry throat", "Running out of breath near the end", "Moving closer to or further from the microphone while you hold the sound"],
+    tips: ["Take a comfortable breath before you start", "Stay still while you hold the sound"] },
+  loudness: { better: 1, hi: "stronger", lo: "softer", minSd: .05,
+    what: "How strongly your voice reaches the microphone, on openSMILE's loudness scale.",
+    why: "Some conditions can make a voice slowly get softer without the person noticing. Tracking it helps you notice early.",
+    way: "Your microphone and how far away you sit make a big difference, so only compare results from the same device.",
+    affects: ["How far you sit from the microphone", "Using a different computer or headset", "Noise in the room"],
+    tips: ["Sit about an arm's length from the screen each time", "Use the same computer or tablet"] },
+  pause: { better: -1, hi: "longer pauses", lo: "shorter pauses", minSd: .04,
+    what: "The usual length of the quiet gaps between phrases when you read aloud.",
+    why: "Pauses show how smoothly words come. Longer pauses can come from tiredness, a tricky passage, or trouble finding words, which is why we keep an eye on them.",
+    way: "Some pausing is natural and good. It gives listeners time to follow.",
+    affects: ["A passage with hard words", "Stopping to breathe, cough or sip water", "Interruptions in the room"],
+    tips: ["Read at your normal pace, with no need to rush", "Choose a quiet time of day"] },
+  fixStab: { better: -1, hi: "more wandering", lo: "steadier", minSd: .3,
+    what: "How much your gaze drifts while you look at the still butterfly for 10 seconds, as a percentage of the screen.",
+    why: "Healthy eyes can rest on one spot. Tiredness makes the eyes wander more, and so can some conditions that affect the brain.",
+    way: "The camera adds a little wobble of its own, so look at the trend rather than one number.",
+    affects: ["Moving your head", "Dim light or light behind you", "Glare on glasses", "Tiredness"],
+    tips: ["Rest your elbows on the table", "Face a window or a lamp so your face is well lit"] },
+  pursuitGain: { better: 1, hi: "more in step", lo: "less in step", minSd: .05,
+    what: "How well your eyes keep up with the butterfly as it floats from side to side. 1.0 means your eyes moved exactly as far as the butterfly did.",
+    why: "Following a moving object smoothly takes several parts of the brain working together. It naturally slips a little with age, so the trend matters more than the number.",
+    way: "Closer to 1.0 is best.",
+    affects: ["Moving your head instead of your eyes", "Where the camera is", "Tiredness"],
+    tips: ["Keep your head still and move only your eyes", "Sit in the same spot each time"] },
+  sacLatency: { better: -1, hi: "slower", lo: "quicker", minSd: 20,
+    what: "How many milliseconds (thousandths of a second) it takes your eyes to get going after the butterfly jumps. 250 milliseconds is a quarter of a second.",
+    why: "Quick eye reactions show how fast the brain notices a change and responds. They naturally get a little slower with age.",
+    way: "The camera takes about 30 pictures a second, so each result can be off by a few hundredths of a second.",
+    affects: ["Distractions in the room", "Tiredness", "A slow camera"],
+    tips: ["Do the check in a quiet room", "Close other programs that use the camera"] },
+  spiralError: { better: -1, hi: "further from the line", lo: "closer to the line", minSd: .4,
+    what: "How far, on average, your line strays from the grey guide spiral, as a percentage of the spiral's size.",
+    why: "Tracing a spiral is a classic way doctors look at fine hand control. Staying close to the line shows good control.",
+    way: "Finger, stylus and mouse all give different results.",
+    affects: ["Which tool you use (finger, stylus or mouse)", "Screen size", "Rushing"],
+    tips: ["Use the same tool each time", "Trace at a calm, comfortable speed"] },
+  tremor: { better: -1, hi: "more wobble", lo: "less wobble", minSd: .05,
+    what: "Small, quick wobbles in your spiral line, separate from slow drifting. If the wobble has a regular rhythm, we also show how many times a second it happens.",
+    why: "Everyone's hands have a tiny natural wobble. A wobble that grows over time, or one with a regular rhythm, is something doctors like to know about.",
+    way: "A mouse hides most wobble. A finger or stylus shows more.",
+    affects: ["Coffee or tea", "Cold hands", "Tiredness or stress", "Some medicines", "Using a mouse"],
+    tips: ["Trace at the same point in your day, e.g. before your morning coffee", "Rest your forearm on the table"] },
+  sizeCV: { better: -1, hi: "less even", lo: "more even", minSd: 2.5,
+    what: "How much the height of your writing changes across the sentence you write on paper.",
+    why: "Even, steady writing shows good hand control. Writing that slowly gets smaller or more uneven is worth mentioning to a doctor.",
+    way: "This comes from a photo, so a clear, well-lit picture matters a lot.",
+    affects: ["A blurry, shadowy or tilted photo", "Writing on your lap instead of a table", "A different pen"],
+    tips: ["Write at a table with a dark pen", "Take the photo straight on, in good light"] },
+};
+METRICS.forEach(m => Object.assign(m, MORE[m.key]));
+
+function series(metric) {
+  return S.sessions.filter(s => (metric.from === "all" || s.activity === metric.from) && s.m[metric.key] != null).map(s => s.m[metric.key]);
+}
+function baseline(vals, m) {
+  // 1st choice: the baseline test. Otherwise the first results (up to 10 for voice, 3 for eye/hand check-ins).
+  // A baseline test has only a few results, so its band is never narrower than the typical day-to-day change.
+  const test = m ? baselineVals(m) : [];
+  const b = test.length ? test : vals.slice(0, m && CHECKS.includes(m.from) ? 3 : 10); if (!b.length) return null;
+  const mean = b.reduce((a, x) => a + x, 0) / b.length;
+  const sd = Math.sqrt(b.reduce((a, x) => a + (x - mean) ** 2, 0) / b.length);
+  return { mean, sd: Math.max(sd, Math.abs(mean) * 0.04, (m && m.minSd) || 0, test.length ? (SAMPLE_SD[m.key] || 0) : 0),
+           fromTest: test.length > 0, n: b.length };
+}
+function neutralStatus(v, base, m) {
+  if (m && m.hi) return statusInfo(v, base, m).text;
+  if (!base) return "Building your baseline";
+  if (v > base.mean + base.sd) return "A little higher than your usual";
+  if (v < base.mean - base.sd) return "A little lower than your usual";
+  return "Close to your usual";
+}
+
+/* =========================================================================
+   5. SMALL HELPERS
+   ========================================================================= */
+const root = document.getElementById("va");
+const $ = s => root.querySelector(s);
+const $$ = s => [...root.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+const fmtTime = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const fmtDur = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min ${r} sec` : `${r} sec`; };
+const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const fmtNum = v => (v == null ? "\u2014" : (+v).toFixed(2).replace(/\.?0+$/, ""));
+function toast(msg) { const t = $("#va-toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2200); }
+function confirmBox(title, text, okLabel) {
+  return new Promise(res => {
+    $("#va-dlg-title").textContent = title; $("#va-dlg-text").textContent = text; $("#va-dlg-ok").textContent = okLabel;
+    $("#va-scrim").hidden = false; $("#va-dlg-cancel").focus();
+    const done = v => { $("#va-scrim").hidden = true; $("#va-dlg-ok").onclick = $("#va-dlg-cancel").onclick = null; res(v); };
+    $("#va-dlg-ok").onclick = () => done(true); $("#va-dlg-cancel").onclick = () => done(false);
+  });
+}
+function weekWidget(teal) {
+  const days = weekDays(), maxMin = Math.max(3, ...days.map(d => d.minutes));
+  const L = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return `<div class="week">${days.map((d, i) => `<div><div class="dot ${d.count ? "done" : ""} ${d.today ? "today" : ""}"
+      title="${L[i]}: ${d.count} ${d.count === 1 ? "activity" : "activities"}"></div><div class="daylab">${L[i]}</div></div>`).join("")}</div>
+    <div class="bars ${teal ? "teal" : ""}" aria-hidden="true">${days.map(d =>
+      `<span class="${d.minutes ? "" : "zero"}" style="height:${d.minutes ? Math.max(14, d.minutes / maxMin * 100) : 8}%"></span>`).join("")}</div>
+    <p class="sub" style="margin:10px 0 0">Filled circles are days you practiced. Bars show minutes.</p>`;
+}
+const tile = a => `<div class="icon-tile tile-${a}">${ICON[a]}</div>`;
+function checkStatus(a) {
+  const last = S.sessions.filter(s => s.activity === a).map(s => s.date).sort((x, y) => y - x)[0];
+  if (!last) return { due: true, text: `Not done yet. Takes ${ACT[a].mins}.` };
+  const ago = Math.round((startOfDay(new Date()) - startOfDay(last)) / DAY_MS), left = ACT[a].every - ago;
+  const when = ago === 0 ? "today" : ago === 1 ? "yesterday" : `${ago} days ago`;
+  return left <= 0 ? { due: true, text: `Due now. Last done ${when}.` }
+                   : { due: false, text: `Done ${when}. Next in ${left} ${left === 1 ? "day" : "days"}.` };
+}
+function checkinsPanel() {
+  return `<div class="panel checkins-panel"><div class="panel-head"><h3>Eye &amp; handwriting check-ins</h3><div class="sub">Short checks every week or two</div></div>
+    <ul class="quest" style="margin-top:0">${CHECKS.map(a => { const st = checkStatus(a); return `<li>${tile(a)}
+      <button class="linkish grow" data-go="record" data-arg="${a}"><b>${ACT[a].quest}</b><div class="sub">${st.text}</div></button>
+      ${st.due ? `<span class="due">Due</span>` : `<span class="check" title="Up to date">${ICON.check}</span>`}</li>`; }).join("")}</ul></div>`;
+}
+function toggleFullscreen() {
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  const req = root.requestFullscreen ? root.requestFullscreen() : Promise.reject();
+  req.catch(() => toast(HAS_COLAB && !SERVED ? "Full screen isn't allowed inside the notebook. Run Cell 7 to open Trace in its own tab." : "Full screen isn't available here. Press F11 (Windows) or Ctrl+Cmd+F (Mac)."));
+}
+document.addEventListener("fullscreenchange", () => {
+  const on = document.fullscreenElement === root;
+  $("#va-fs").setAttribute("aria-pressed", on); $("#va-fs-label").textContent = on ? "Exit full screen" : "Full screen";
+});
+function setIcons() {
+  $$("[data-icon=expand]").forEach(el => (el.innerHTML = ICON.expand)); $$("[data-icon=logo]").forEach(el => (el.innerHTML = LOGO)); }
+
+/* =========================================================================
+   6. SCREENS
+   ========================================================================= */
+const view = () => $("#va-view");
+function go(tab, arg) {
+  stopRecording(); stopCamera();
+  if (tab === "record" && CHECKS.includes(arg)) tab = arg;      // eye / hand have their own screens
+  S.tab = tab;
+  const navTab = ["record", "complete", ...CHECKS].includes(tab) ? "activities" : ["insight", "report"].includes(tab) ? "progress" : ["hello", "baseline"].includes(tab) ? "home" : tab;
+  $$("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === navTab ? "page" : "false"));
+  view().innerHTML = SCREENS[tab](arg);
+  if (!S.bl.done && ["record", ...CHECKS].includes(tab)) view().insertAdjacentHTML("afterbegin", blBanner(tab === "record" ? arg : tab));
+  view().scrollTop = 0;
+  if (AFTER[tab]) AFTER[tab](arg);
+}
+
+const SCREENS = {
+  /* ---------- HOME ---------- */
+  home() {
+    const q = questDone(), n = thisWeek().length, stars = starsToday();
+    const next = ORDER.find(a => !q[a]) || CHECKS.find(a => checkStatus(a).due);
+    const earned = earnedIds();
+    const shown = [...BADGES.filter(b => earned.has(b.id)).slice(-3), ...BADGES.filter(b => !earned.has(b.id)).slice(0, 1)];
+    return `
+    <div class="home-hero"><div>
+      <div class="sub">${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
+      <h1>${["Good morning", "Good afternoon", "Good evening"][new Date().getHours() < 12 ? 0 : new Date().getHours() < 18 ? 1 : 2]}, ${esc(S.name)}!</h1>
+      <p class="lead" style="margin:0">${S.bl.done ? "Ready for today's activity?" : "Welcome to Trace. Let's get you set up."}</p></div>
+      <div class="hero-sun">${SUN}</div></div>
+    ${gettingStarted()}
+    <div class="grid-2">
+      <div class="stack">
+        ${S.bl.done ? "" : blHomeCard()}
+        <div class="panel home-main" ${S.bl.done ? "" : "hidden"}>
+          ${next ? `<p style="font-size:var(--t-lg)">Up next: <b>${ACT[next].quest}</b>, ${ACT[next].mins}.</p>
+            <button class="btn big" data-go="record" data-arg="${next}">${CHECKS.includes(next) ? ICON[next] : ICON.mic} Start Today's Activity</button>`
+          : `<p style="font-size:var(--t-lg)"><b>You're all done for today.</b> You're welcome to practice more.</p>
+            <button class="btn big secondary" data-go="activities">Choose an activity</button>`}
+        </div>
+        <div class="callout">${n ? `You've completed ${n} ${n === 1 ? "activity" : "activities"} this week!` : "A new week is a fresh start. One short activity is all it takes."}</div>
+        <div class="panel quest-panel">
+          <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div><h3>Daily Voice Quest</h3><div class="sub">Today's progress: ${stars} of 3 stars</div></div>
+            <div class="stars">${[0, 1, 2].map(i => star(i < stars)).join("")}</div>
+          </div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${stars}" aria-label="Quest progress"><span style="width:${stars / 3 * 100}%"></span></div>
+          <ul class="quest">
+            ${ORDER.map(a => `<li>${tile(a)}<button class="linkish grow" data-go="record" data-arg="${a}"><b>${ACT[a].quest}</b><div class="sub">${ACT[a].mins}</div></button>
+              ${q[a] ? `<span class="check" title="Done">${ICON.check}</span>` : `<span class="todo" title="Not done yet"></span>`}</li>`).join("")}
+            <li>${stars === 3 ? `<div class="icon-tile tile-story" style="background:var(--teal-soft);color:var(--teal)">${ICON.story}</div>
+                 <div class="grow"><b>Picture Memories</b><div class="sub">Unlocked! Coming in the next version.</div></div>`
+              : `${tile("lock")}<div class="grow"><b>New Activity</b><div class="sub">Unlocks when you earn all 3 stars today</div></div>`}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stack">
+        ${checkinsPanel()}
+        <div class="panel">
+          <div class="panel-head"><h3>Weekly activity</h3><div class="sub">Completion tracker</div></div>
+          ${weekWidget(false)}
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Achievements</h3><div class="sub">${earned.size} of ${BADGES.length} badges earned</div></div>
+          <div class="badges">${shown.map(b => `<div class="badge ${earned.has(b.id) ? "" : "locked"}">${medal(b.color, earned.has(b.id))}
+            <b>${b.name}</b><small>${earned.has(b.id) ? b.desc : "Next: " + b.desc}</small></div>`).join("")}</div>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  /* ---------- ACTIVITIES ---------- */
+  activities() {
+    const best = Math.max(0, ...S.sessions.map(s => s.m.hold || 0));
+    const prog = {
+      reading: { label: `Chapter ${S.chapter + 1} of 5: ${CHAPTERS[S.chapter].title}`, pct: S.chapter / 5 },
+      sound: { label: `Longest hold: ${best.toFixed(1)} of ${SOUND_GOAL} seconds`, pct: Math.min(1, best / SOUND_GOAL) },
+      story: { label: `${S.storyCount} stories told`, pct: Math.min(1, (S.storyCount % 12) / 12) },
+    };
+    const card = a => `<div class="panel act-card">
+        <div class="row">${tile(a)}<div><h3 style="font-size:var(--t-lg)">${ACT[a].name}</h3><div class="sub">${ACT[a].mins}</div></div></div>
+        <p style="margin:0">${ACT[a].does}.</p>
+        ${prog[a] ? `<div><div class="sub" style="margin-bottom:6px">${prog[a].label}</div><div class="bar"><span style="width:${prog[a].pct * 100}%"></span></div></div>`
+          : `<div class="sub">${checkStatus(a).text}</div>`}
+        <button class="btn" data-go="record" data-arg="${a}">Start</button>
+      </div>`;
+    return `
+    <h1>Activities</h1>
+    <p class="lead">Short, friendly challenges for your voice, eyes and hands. Pick any one.</p>
+    <h2>Voice</h2>
+    <div class="cards">${ORDER.map(card).join("")}</div>
+    <div class="split2" style="margin-top:32px">
+      <section><h2>Eyes</h2><p class="muted">A one-minute check-in, once a week.</p>${card("eye")}</section>
+      <section><h2>Hands</h2><p class="muted">A three-minute check-in, every two weeks.</p>${card("hand")}</section>
+    </div>`;
+  },
+
+  /* ---------- RECORD ---------- */
+  record(a) {
+    let stage = "";
+    if (a === "reading") {
+      const c = CHAPTERS[S.chapter];
+      stage = `${forestSVG()}<div style="margin:16px 0 8px"><div class="sub" style="margin-bottom:6px">Chapter progress ${S.chapter + 1} / 5</div>
+        <div class="bar"><span style="width:${(S.chapter + 1) / 5 * 100}%"></span></div></div>
+        <h2 style="margin-top:16px">Chapter ${S.chapter + 1}: ${c.title}</h2><p class="passage">${c.text}</p>`;
+    } else if (a === "sound") {
+      stage = `<h2 style="text-align:center;color:var(--navy)">Sustain the sound</h2><div class="vowel">a</div>${flowerSVG()}
+        <div style="margin-top:12px"><div class="bar"><span id="va-bloom" style="width:0%"></span></div>
+        <div class="sub" style="text-align:center;margin-top:6px">Your flower is fully open at ${SOUND_GOAL} seconds</div></div>`;
+    } else {
+      const st = STORIES[S.storyCount % STORIES.length];
+      stage = `${SCENES[st.scene]}<p class="prompt">${st.prompt}</p>`;
+    }
+    return `
+    <button class="btn quiet" data-go="activities">Back to activities</button>
+    <h1 style="margin-top:8px">${ACT[a].name}</h1>
+    <p class="lead">${ACT[a].does}.</p>
+    <div class="rec-grid">
+      <div class="panel">${stage}</div>
+      <div class="stack">
+        <div class="panel">
+          <h3>What to do</h3>
+          <ol class="steps" style="margin-top:8px">${STEPS[a].map(s => `<li>${s}</li>`).join("")}</ol>
+        </div>
+        <div class="panel">
+          <h3>Recording session</h3><div class="sub">Live waveform</div>
+          <div class="wave" id="va-wave" aria-hidden="true">${"<span></span>".repeat(24)}</div>
+          <div class="timer" id="va-timer" aria-label="Time recorded">00:00</div>
+          <p class="rec-hint" id="va-hint" aria-live="polite">Press Start when you're ready.</p>
+          <div class="error-box" id="va-err" role="alert" hidden></div>
+          <div class="rec-btns">
+            <button class="btn" id="va-start">${ICON.mic} Start</button>
+            <button class="btn secondary" id="va-pause" disabled>${ICON.pause} Pause</button>
+            <button class="btn secondary" id="va-finish" disabled>${ICON.stop} Finish</button>
+          </div>
+          <p class="demo-note">${HAS_COLAB ? "Your voice is measured by openSMILE in this notebook. Nothing is sent anywhere else." : "Preview mode: your microphone drives the waveform, but the voice numbers are samples."}</p>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  /* ---------- COMPLETION & REWARDS ---------- */
+  complete(r) {
+    const s = r.session, stars = starsToday(), days = daysThisWeek(), isCheck = CHECKS.includes(s.activity);
+    const what = { eye: "eyes", hand: "hands" }[s.activity] || "voice";
+    return `
+    <div class="grid-2">
+      <div class="stack">
+        <div class="panel">
+          <span class="done-mark" style="display:block">${ICON.check}</span>
+          <h1 style="margin-top:10px">${isCheck ? ACT[s.activity].quest + " complete!" : "Today's voice session complete!"}</h1>
+          <p class="lead" style="margin-bottom:12px">Thanks for showing up for your ${what} today.</p>
+          <ul class="summary">
+            <li><span>Activity</span><span>${ACT[s.activity].name}</span></li>
+            <li><span>${s.activity === "sound" ? "Result" : isCheck ? "Parts" : "Topic"}</span><span>${esc(s.detail)}</span></li>
+            <li><span>Time spent</span><span>${fmtDur(s.seconds)}</span></li>
+            ${isCheck ? `<li><span>Next check-in</span><span>In ${ACT[s.activity].every} days</span></li>`
+              : `<li><span>Daily Voice Quest</span><span style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><span class="stars" style="gap:2px">${[0, 1, 2].map(i => star(i < stars)).join("")}</span></span></li>`}
+          </ul>
+          ${(s.notes || []).map(t => `<p class="note">${esc(t)}</p>`).join("")}
+          ${measureDetails(s)}
+        </div>
+        ${r.unlocked ? `<div class="unlock">${BALLOON}<div><b style="font-size:var(--t-lg);color:var(--navy)">Great job! New adventure unlocked!</b>
+          <div>You earned all 3 stars today. Picture Memories is ready on your Home screen.</div></div></div>` : ""}
+        ${r.newBadges.map(b => `<div class="panel" style="display:flex;gap:16px;align-items:center"><div style="width:64px;flex:none">${medal(b.color, true)}</div>
+          <div><b style="font-size:var(--t-lg);color:var(--navy)">New badge: ${b.name}</b><div class="muted">${b.desc}.</div></div></div>`).join("")}
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn" data-go="home">Back to Home</button>
+          <button class="btn secondary" data-go="progress">See my progress</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>This week</h3><div class="sub">Consistency milestones</div></div>
+        ${weekWidget(true)}
+        <div class="pill">${Math.min(days, 5)} of 5 days${days > 5 ? " (and then some)" : ""}</div>
+        <p class="sub" style="margin:12px 0 0;text-align:center">Your weekly goal is 5 practice days. Missed days are fine.</p>
+      </div>
+    </div>`;
+  },
+
+  /* ---------- PROGRESS & INSIGHTS ---------- */
+  progress() {
+    const wk = thisWeek(), mo = thisMonth(), days = daysThisWeek();
+    const mins = Math.round(wk.reduce((a, s) => a + s.seconds, 0) / 60);
+    const cardsFor = dom => METRICS.filter(m => (m.domain || "voice") === dom).map(m => {
+      const vals = series(m), base = baseline(vals, m), recent = vals.slice(-10), last = vals[vals.length - 1];
+      return `<div class="panel insight">
+        <h3>${m.name}${m.preview ? `<span class="tag">Preview</span>` : ""}</h3>
+        <div class="sub">vs. your personal baseline, from ${m.fromLabel}</div>
+        ${chart(recent, base, m)}
+        <span class="status">${last == null ? "No results yet" : neutralStatus(last, base, m)}</span>
+        <p class="sub" style="margin:10px 0 16px">${m.plain}${m.previewNote ? " " + m.previewNote : ""}</p>
+        <button class="btn secondary more" data-go="insight" data-arg="${m.key}">See more about this</button>
+      </div>`;
+    }).join("");
+    const techTable = (title, acts, cols) => {
+      const list = [...S.sessions].reverse().filter(s => acts.includes(s.activity)).slice(0, 12);
+      if (!list.length) return "";
+      return `<h3 style="margin-top:18px">${title}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead>
+        <tbody>${list.map(s => `<tr><td>${s.date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</td><td>${ACT[s.activity].name}</td>${cols.map(c => `<td>${fmtNum(s.m[c[0]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    };
+    const tech = techTable("Voice", ORDER, [["pitchVar", "Pitch var. (st)"], ["jitter", "Jitter (%)"], ["shimmer", "Shimmer (dB)"], ["loudness", "Loudness"], ["pause", "Mean pause (s)"], ["hold", "Hold (s)"], ["hnr", "Clarity HNR (dB)"]])
+      + techTable("Eyes", ["eye"], [["fixStab", "Gaze wander (%)"], ["intrusions", "Eye jumps /10s"], ["pursuitGain", "Following gain"], ["pursuitLag", "Lag (ms)"], ["catchUp", "Catch-ups /10s"], ["sacLatency", "Reaction (ms)"], ["sacAccuracy", "Landing (%)"], ["blinkRate", "Blinks /min"]])
+      + techTable("Handwriting", ["hand"], [["spiralError", "Spiral error (%)"], ["tremor", "Wobble (%)"], ["tremorHz", "Rhythm (Hz)"], ["spiralTime", "Time (s)"], ["penLifts", "Pen lifts"], ["sizeCV", "Size var. (%)"], ["slantDeg", "Slant (°)"], ["baselineWobble", "Line wobble (%)"]]);
+    const row = (label, value) => `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${label}</span><b>${value}</b></div>`;
+    return `
+    <h1>Progress &amp; Insights</h1>
+    <p class="lead">Your practice, and how your voice, eyes and handwriting change over time.</p>
+    <div class="report-cta"><div class="sun">${SUN}</div>
+      <div class="grow" style="flex:1;min-width:220px"><b>Your weekly check-in is ready</b><div class="sub">Your wins this week and a friendly summary of how you're doing.</div></div>
+      <button class="btn" data-go="report">Open my weekly check-in</button></div>
+    <div class="grid-3">
+      <div class="panel stat"><b>${wk.length}</b><span>activities this week</span></div>
+      <div class="panel stat"><b>${mo.length}</b><span>activities this month</span></div>
+      <div class="panel stat"><b>${mins}</b><span>minutes this week</span></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><h3>Your goals</h3></div>
+      ${row("Practice 5 days a week", `${Math.min(days, 5)} of 5 days`)}
+      <div class="bar" style="margin:8px 0 16px"><span style="width:${Math.min(1, days / 5) * 100}%"></span></div>
+      ${row("Finish today's Voice Quest", `${starsToday()} of 3 stars`)}
+      <div class="bar" style="margin:8px 0 16px"><span style="width:${starsToday() / 3 * 100}%"></span></div>
+      ${CHECKS.map(a => row(ACT[a].quest, checkStatus(a).due ? "Due now" : "Up to date")).join('<div style="height:10px"></div>')}
+      ${S.settings.streaks ? `<div style="height:10px"></div>${row("Current streak", `${streak()} ${streak() === 1 ? "day" : "days"}`)}` : ""}
+    </div>
+    <h2 style="margin-top:32px">Insights</h2>
+    <p class="muted">Each chart compares your recent results with your own usual range (the shaded band). Small changes from day to day are normal.</p>
+    <h3 class="sect">Voice</h3>
+    <div class="cards">${cardsFor("voice")}</div>
+    <h3 class="sect">Eyes</h3>
+    <p class="sub">Webcam eye tracking is much less precise than a clinic eye tracker, so watch the trend over many checks rather than any single number.</p>
+    <div class="cards">${cardsFor("eyes")}</div>
+    <h3 class="sect">Handwriting</h3>
+    <div class="cards">${cardsFor("hand")}</div>
+    <div style="margin-top:22px"><button class="btn secondary" id="va-details" aria-expanded="${S.detailsOpen}">${S.detailsOpen ? "Hide details" : "Explore Details"}</button></div>
+    <div class="panel" id="va-details-panel" style="margin-top:16px" ${S.detailsOpen ? "" : "hidden"}>
+      <h3>Technical values</h3><p class="sub">The raw numbers behind the charts, newest first. A dash means it wasn't measured.</p>
+      ${tech}
+    </div>`;
+  },
+
+  /* ---------- HISTORY ---------- */
+  history() {
+    const f = S.histFilter;
+    const list = [...S.sessions].reverse().filter(s => f === "all" || s.activity === f);
+    const chips = [["all", "All"], ...ALL.map(a => [a, ACT[a].name])];
+    return `
+    <h1>History</h1>
+    <p class="lead">Every activity you've finished. Tap one to see more.</p>
+    <div class="chips" role="group" aria-label="Show">${chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>
+    ${list.length ? `<ul class="hist">${list.map(s => {
+      const lines = METRICS.filter(m => s.m[m.key] != null).map(m => {
+        const base = baseline(series(m), m);
+        return `<li><b>${m.name}:</b> ${fmtNum(s.m[m.key])} ${m.unit} <span class="muted">(${neutralStatus(s.m[m.key], base, m).toLowerCase()})</span></li>`;
+      }).join("") + extraLines(s);
+      return `<li><button class="head" aria-expanded="false">${tile(s.activity)}
+          <span class="grow"><b>${ACT[s.activity].name}</b><span class="sub" style="display:block">${fmtDate(s.date)}, ${fmtTime(s.date)}</span></span>
+          <span class="sub">${fmtDur(s.seconds)}</span><span class="chev">${ICON.chev}</span></button>
+        <div class="body" hidden><p style="margin-bottom:8px">${esc(s.detail)}</p><ul class="kv">${lines}</ul>
+          ${s.audio ? `<audio controls preload="none" src="${s.audio}" style="width:100%;max-width:420px"></audio>` : ""}
+          ${s.photo ? `<img src="${s.photo}" alt="Your handwriting sample" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line)">` : ""}
+          <p class="sub" style="margin-top:8px">${sourceNote(s)}</p></div></li>`;
+    }).join("")}</ul>` : `<div class="panel"><p style="margin:0">Nothing here yet. Finish an activity and it will appear here.</p>
+      <div style="margin-top:14px"><button class="btn" data-go="activities">Choose an activity</button></div></div>`}`;
+  },
+
+  /* ---------- PROFILE & SETTINGS ---------- */
+  profile() {
+    const st = S.settings;
+    const sw = (k, label, help) => `<div class="setting"><div><b>${label}</b>${help ? `<div class="sub">${help}</div>` : ""}</div>
+      <button class="switch" role="switch" aria-checked="${st[k]}" aria-label="${label}" data-switch="${k}"></button></div>`;
+    const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-seg="${k}" data-val="${v}" aria-pressed="${st[k] === v}">${l}</button>`).join("")}</div>`;
+    const sel = (k, opts) => `<select data-select="${k}">${opts.map(o => `<option ${st[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+    return `
+    <h1>Profile &amp; Settings</h1>
+    <p class="lead">Make the app work the way you like.</p>
+    <div class="grid-2">
+      <div class="stack">
+        <div class="panel">
+          <h2>Your profile</h2>
+          <label for="va-pname" style="font-weight:700;display:block;margin-bottom:8px">Your name</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="va-pname" value="${esc(S.name)}"><button class="btn secondary" id="va-savename">Save name</button></div>
+        </div>
+        <div class="panel">
+          <h2>Reminders</h2>
+          ${sw("reminders", "Daily reminder", "A gentle nudge to practice")}
+          <div class="setting"><b>Reminder time</b>${sel("time", ["8:00 AM", "10:00 AM", "1:00 PM", "4:00 PM", "7:00 PM"])}</div>
+        </div>
+        <div class="panel">
+          <h2>Accessibility</h2>
+          <div class="setting" style="flex-wrap:wrap"><b>Text size</b>${seg("text", [["standard", "Standard"], ["large", "Large"], ["xlarge", "Extra large"]])}</div>
+          ${sw("contrast", "High contrast", "Darker text and stronger outlines")}
+          ${sw("still", "Reduce motion", "Turns off moving animations")}
+          ${sw("streaks", "Show streaks", "Streaks are optional. Missed days never count against you.")}
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h2>Recording history</h2>
+          <div class="setting"><div><b>Keep my recordings for</b><div class="sub">Older recordings are removed automatically</div></div>${sel("keep", ["30 days", "90 days", "1 year", "Forever"])}</div>
+        </div>
+        <div class="panel">
+          <h2>Privacy &amp; data</h2>
+          <p>Your recordings are used only to show your own progress. They are never shared or used to rank you against anyone.</p>
+          <p>The eye check uses your camera to find your eyes. The video stays in this browser tab; only the position of your eyes is measured.</p>
+          <p class="sub">${HAS_COLAB ? "Recordings stay in this browser tab and your Colab session. Each session's measurements are added to voice_sessions.csv in Colab." : "In preview mode, recordings stay in this browser tab and disappear when you close it."}</p>
+          <button class="btn danger" id="va-delete">Delete my history</button>
+        </div>
+        <div class="panel" id="va-help-panel">
+          <h2>Help &amp; baseline</h2>
+          <p>New to Trace, or need a reminder? The tour shows how everything works.</p>
+          <button class="btn secondary" data-tour="1">Replay the tutorial</button>
+          <p style="margin-top:18px">Your personal baseline: ${S.bl.done ? (S.bl.finishedAt ? `set on ${shortDate(S.bl.finishedAt)}.` : "using your first results.") : `${blStepsDone()} of ${BL_STEPS.length} steps done.`}
+            Retake it if you start using a different computer, microphone or camera.</p>
+          <button class="btn secondary" id="va-bl-again">Retake my baseline test</button>
+        </div>
+        <div class="panel">
+          <h2>Demo tools</h2>
+          <p class="sub">For testing and presenting. Rebuilds the sample history so you can see each kind of weekly check-in. Real sessions are kept.</p>
+          <div class="setting" style="flex-wrap:wrap"><b>Sample history</b>
+            <select id="va-scenario" aria-label="Sample history">${[["steady", "Mostly steady, slowly improving"], ["week", "One off week"], ["one", "A lasting change in one area"], ["several", "Lasting changes in several areas"]]
+              .map(([v, l]) => `<option value="${v}" ${S.scenario === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+          <button class="btn secondary" id="va-rebuild">Rebuild sample history</button>
+        </div>
+        <div class="panel">
+          <h2>Account</h2>
+          <button class="btn secondary" id="va-signout">Sign out</button>
+        </div>
+      </div>
+    </div>`;
+  },
+};
+
+/* Little line chart: recent values against the shaded baseline band */
+function chart(vals, base, m) {
+  if (!vals.length || !base) return `<p class="sub" style="margin-top:12px">Finish a few ${m.fromLabel} sessions to see this chart.</p>`;
+  const W = 320, H = 120, P = 14;
+  const lo = Math.min(...vals, base.mean - 2.2 * base.sd), hi = Math.max(...vals, base.mean + 2.2 * base.sd);
+  const x = i => P + i * (W - 2 * P) / Math.max(1, vals.length - 1);
+  const y = v => H - P - (v - lo) / (hi - lo || 1) * (H - 2 * P);
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="${m.name}: last ${vals.length} recordings. ${neutralStatus(vals[vals.length - 1], base, m)}.">
+    <rect x="${P}" y="${y(base.mean + base.sd)}" width="${W - 2 * P}" height="${y(base.mean - base.sd) - y(base.mean + base.sd)}" fill="var(--blue-soft)" rx="6"/>
+    <line x1="${P}" x2="${W - P}" y1="${y(base.mean)}" y2="${y(base.mean)}" stroke="#A9C3E2" stroke-dasharray="4 4"/>
+    <polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 6 : 4}" fill="var(--blue)" stroke="#fff" stroke-width="1.5"/>`).join("")}
+    <text x="${P}" y="${H + 12}" font-size="12" fill="var(--muted)">baseline band</text>
+    <text x="${W - P}" y="${H + 12}" font-size="12" fill="var(--muted)" text-anchor="end">latest</text>
+  </svg>`;
+}
+
+/* =========================================================================
+   6b. INSIGHT DETAIL PAGES + WEEKLY CHECK-IN REPORT
+   "This week" = the last 7 days. "Last week" = the 7 days before that.
+   Every comparison is with the person's OWN usual range (their first results).
+   ========================================================================= */
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const shortDate = d => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const meanOf = a => a.reduce((x, y) => x + y, 0) / a.length;
+const agoDays = d => (Date.now() - d) / DAY_MS;
+const DOMAIN_LABEL = { voice: "Voice", eyes: "Eyes", hand: "Hands" };
+const DOMAIN_TILE = { voice: "sound", eyes: "eye", hand: "hand" };
+const domainOf = m => m.domain || "voice";
+const unitOf = m => (m.unit ? " " + m.unit : "");
+const fmtVal = (v, m) => (v == null ? "—" : fmtNum(v) + unitOf(m));
+const niceNum = v => (Math.abs(v) >= 100 ? Math.round(v) : Math.abs(v) >= 10 ? Math.round(v * 10) / 10 : v);
+
+function ptsOf(m) {
+  return S.sessions.filter(s => (m.from === "all" || s.activity === m.from) && s.m[m.key] != null)
+    .map(s => ({ d: s.date, v: s.m[m.key], a: s.activity }));
+}
+const inWeek = (pts, w) => pts.filter(p => agoDays(p.d) >= w * 7 && agoDays(p.d) < (w + 1) * 7);
+/* + means a change in the better direction, - in the less good direction (in "usual range" units) */
+const zBetter = (v, base, m) => (v - base.mean) / base.sd * m.better;
+
+function statusInfo(v, base, m) {
+  if (v == null) return { text: "No results yet", tone: "plain" };
+  if (!base) return { text: "Building your baseline", tone: "plain" };
+  const z = zBetter(v, base, m);
+  if (Math.abs(z) < 1) return { text: "Close to your usual", tone: "plain" };
+  const word = v > base.mean ? m.hi : m.lo;
+  return z > 0 ? { text: `${cap(word)} than your usual`, tone: "good" } : { text: `A little ${word} than your usual`, tone: "soft" };
+}
+function changeWords(from, to, base, m) {
+  const d = (to - from) / base.sd;
+  if (Math.abs(d) < 0.5) return { text: "about the same", dir: 0 };
+  const word = to > from ? m.hi : m.lo;
+  return { text: (Math.abs(d) < 1.5 ? "a little " : "") + word, dir: Math.sign(d * m.better) };
+}
+
+/* ---------- Charts ---------- */
+function yScale(vals, base, top, bottom) {
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (base) { lo = Math.min(lo, base.mean - 1.5 * base.sd); hi = Math.max(hi, base.mean + 1.5 * base.sd); }
+  if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  return { lo, hi, y: v => bottom - (v - lo) / (hi - lo) * (bottom - top) };
+}
+function gridAndBand(sc, base, L, R) {
+  const ticks = [sc.lo + (sc.hi - sc.lo) * 0.12, (sc.lo + sc.hi) / 2, sc.hi - (sc.hi - sc.lo) * 0.12];
+  let out = "";
+  if (base) {
+    const y1 = sc.y(base.mean + base.sd), y2 = sc.y(base.mean - base.sd);
+    out += `<rect x="${L}" y="${y1}" width="${R - L}" height="${y2 - y1}" fill="var(--blue-soft)" rx="6"/>
+      <text x="${R - 8}" y="${y1 + 16}" text-anchor="end" font-size="13" font-weight="600" fill="var(--blue-strong)">your usual range</text>`;
+  }
+  return out + ticks.map(v => `<line x1="${L}" x2="${R}" y1="${sc.y(v)}" y2="${sc.y(v)}" stroke="var(--line)" stroke-dasharray="3 5"/>
+    <text x="${L - 8}" y="${sc.y(v) + 4}" text-anchor="end" font-size="13" fill="var(--muted)">${fmtNum(niceNum(v))}</text>`).join("");
+}
+const noChart = msg => `<div class="chart-empty">${msg}</div>`;
+
+function historyChart(pts, base, m) {
+  if (pts.length < 2) return noChart("Do this activity a couple more times to see this chart.");
+  const W = 640, H = 250, L = 56, R = W - 14, T = 12, B = H - 34;
+  const sc = yScale(pts.map(p => p.v), base, T, B);
+  const t0 = +pts[0].d, t1 = +pts[pts.length - 1].d;
+  const x = d => L + 8 + (t1 === t0 ? (R - L - 16) / 2 : (d - t0) / (t1 - t0) * (R - L - 16));
+  const win = CHECKS.includes(m.from) ? 3 : 5;
+  const ma = pts.map((p, i) => `${x(+p.d).toFixed(1)},${sc.y(meanOf(pts.slice(Math.max(0, i - win + 1), i + 1).map(q => q.v))).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1], mid = pts[Math.floor(pts.length / 2)];
+  return `<svg class="bigchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: all ${pts.length} results since ${shortDate(pts[0].d)}.">
+    ${gridAndBand(sc, base, L, R)}
+    ${pts.map(p => `<circle cx="${x(+p.d).toFixed(1)}" cy="${sc.y(p.v).toFixed(1)}" r="4.5" fill="var(--blue)" opacity=".4"/>`).join("")}
+    <polyline points="${ma}" fill="none" stroke="var(--navy)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(+last.d)}" cy="${sc.y(last.v)}" r="7.5" fill="var(--teal)" stroke="#fff" stroke-width="2.5"/>
+    <text x="${L + 8}" y="${H - 10}" font-size="13" fill="var(--muted)">${shortDate(pts[0].d)}</text>
+    <text x="${x(+mid.d)}" y="${H - 10}" font-size="13" fill="var(--muted)" text-anchor="middle">${shortDate(mid.d)}</text>
+    <text x="${R - 8}" y="${H - 10}" font-size="13" fill="var(--muted)" text-anchor="end">${shortDate(last.d)}</text>
+  </svg>
+  <div class="legend"><span><i class="lg-dot"></i>One result</span><span><i class="lg-line"></i>Your recent average</span>
+    <span><i class="lg-band"></i>Your usual range</span><span><i class="lg-dot teal"></i>Latest</span></div>`;
+}
+
+function weeklyChart(pts, base, m) {
+  const weeks = [7, 6, 5, 4, 3, 2, 1, 0].map(w => { const v = inWeek(pts, w).map(p => p.v); return { w, avg: v.length ? meanOf(v) : null, n: v.length }; });
+  const have = weeks.filter(k => k.avg != null);
+  if (!have.length) return noChart("No results in the last 8 weeks yet.");
+  const W = 640, H = 250, L = 56, R = W - 14, T = 30, B = H - 40;
+  const sc = yScale(have.map(k => k.avg), base, T, B);
+  const x = i => L + 36 + i * ((R - L - 72) / 7);
+  const label = w => (w === 0 ? "This week" : w === 1 ? "Last week" : `${w} wks ago`);
+  const line = weeks.map((k, i) => (k.avg == null ? null : `${x(i).toFixed(1)},${sc.y(k.avg).toFixed(1)}`)).filter(Boolean).join(" ");
+  return `<svg class="bigchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: weekly averages for the last 8 weeks.">
+    ${gridAndBand(sc, base, L, R)}
+    <polyline points="${line}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>
+    ${weeks.map((k, i) => `${k.avg == null
+      ? `<text x="${x(i)}" y="${(T + B) / 2}" text-anchor="middle" font-size="12" fill="var(--muted)">none</text>`
+      : `<circle cx="${x(i)}" cy="${sc.y(k.avg)}" r="${k.w === 0 ? 9 : 7}" fill="${k.w === 0 ? "var(--teal)" : "var(--blue)"}" stroke="#fff" stroke-width="2"/>
+         <text x="${x(i)}" y="${sc.y(k.avg) - 14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--navy)">${fmtNum(niceNum(k.avg))}</text>`}
+      <text x="${x(i)}" y="${H - 14}" text-anchor="middle" font-size="12.5" font-weight="${k.w < 2 ? 700 : 400}" fill="${k.w < 2 ? "var(--navy)" : "var(--muted)"}">${label(k.w)}</text>`).join("")}
+  </svg>`;
+}
+
+function compareChart(pts, base, m) {
+  const cols = [{ label: "Last week", v: inWeek(pts, 1).map(p => p.v), c: "var(--blue)" }, { label: "This week", v: inWeek(pts, 0).map(p => p.v), c: "var(--teal)" }];
+  const all = [...cols[0].v, ...cols[1].v];
+  if (!all.length) return noChart("No results in the last two weeks yet.");
+  const W = 640, H = 260, L = 56, R = W - 14, T = 40, B = H - 44;
+  const sc = yScale(all, base, T, B);
+  const cx = [L + (R - L) * 0.28, L + (R - L) * 0.72];
+  return `<svg class="bigchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: last week compared with this week.">
+    ${gridAndBand(sc, base, L, R)}
+    ${cols.map((col, i) => {
+      if (!col.v.length) return `<text x="${cx[i]}" y="${(T + B) / 2}" text-anchor="middle" font-size="15" fill="var(--muted)">No results</text>
+        <text x="${cx[i]}" y="${H - 14}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--navy)">${col.label}</text>`;
+      const avg = meanOf(col.v), ya = sc.y(avg), top = Math.min(ya, ...col.v.map(v => sc.y(v)));
+      return `${col.v.map((v, j) => `<circle cx="${cx[i] + ((j % 7) - 3) * 16}" cy="${sc.y(v).toFixed(1)}" r="6" fill="${col.c}" opacity=".45"/>`).join("")}
+        <line x1="${cx[i] - 84}" x2="${cx[i] + 84}" y1="${ya}" y2="${ya}" stroke="${col.c}" stroke-width="5" stroke-linecap="round"/>
+        <text x="${cx[i]}" y="${Math.max(18, top - 14)}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--navy)">Average ${fmtNum(niceNum(avg))}</text>
+        <text x="${cx[i]}" y="${H - 14}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--navy)">${col.label}</text>`;
+    }).join("")}
+  </svg>`;
+}
+
+/* ---------- Assessment used by the weekly report ---------- */
+const BASE_N = m => (CHECKS.includes(m.from) ? 3 : 5);
+function assess(m) {
+  const pts = ptsOf(m), vals = pts.map(p => p.v), n = BASE_N(m), bt = baselineVals(m).length;
+  const need = bt ? Math.max(0, bt + 1 - vals.length) : Math.max(0, n + 2 - vals.length);
+  if (need) return { m, state: "learning", need };
+  const base = baseline(vals, m), thr = CHECKS.includes(m.from) ? 2 : 1.5;
+  const wins = [];
+  for (let w = 0; w < 6; w++) { const v = inWeek(pts, w).map(p => p.v); if (v.length) wins.push({ w, avg: meanOf(v), z: zBetter(meanOf(v), base, m) }); }
+  if (!wins.length || wins[0].w > 2) return { m, state: "quiet", base };
+  let run = 0;
+  for (const k of wins) { if (k.z <= -thr) run++; else break; }
+  const state = run >= 3 ? "strong" : run === 2 ? "lasting" : run === 1 ? "watch" : wins[0].z >= 1 ? "better" : "steady";
+  return { m, state, run, base, latest: wins[0], wins };
+}
+const STATE_RANK = { strong: 5, lasting: 4, watch: 3, steady: 2, better: 1, quiet: 0, learning: 0 };
+
+function weeklyLevel(as) {
+  const lasting = as.filter(a => a.state === "lasting" || a.state === "strong");
+  const domains = new Set(lasting.map(a => domainOf(a.m)));
+  const hands = S.sessions.filter(s => s.activity === "hand").slice(-3);
+  const rhythm = hands.filter(s => s.m.tremorHz).length >= 2;
+  if (domains.size >= 2 || as.some(a => a.state === "strong") || (rhythm && lasting.length)) return 3;
+  if (lasting.length || rhythm) return 2;
+  if (as.some(a => a.state === "watch")) return 1;
+  return 0;
+}
+
+/* ---------- Detailed insight page ---------- */
+SCREENS.insight = key => {
+  const m = METRICS.find(x => x.key === key) || METRICS[0];
+  const pts = ptsOf(m), vals = pts.map(p => p.v), base = baseline(vals, m), n = BASE_N(m);
+  const head = `<button class="btn quiet" data-go="progress">Back to Progress</button>
+    <div class="ins-head">${tile(DOMAIN_TILE[domainOf(m)])}<div><div class="sub">${DOMAIN_LABEL[domainOf(m)]} insight</div><h1 style="margin:0">${m.name}</h1></div></div>`;
+  if (!pts.length) return `${head}<div class="panel" style="margin-top:18px"><p style="font-size:var(--t-lg)">${esc(m.what)}</p>
+    <p>You haven't done ${m.fromLabel === "all activities" ? "any activities" : m.fromLabel} yet. Once you do, this page will fill in with your results.</p>
+    <button class="btn" data-go="record" data-arg="${m.from === "all" ? "reading" : m.from}">Start ${m.fromLabel === "all activities" ? "an activity" : m.fromLabel}</button></div>`;
+
+  const last = pts[pts.length - 1], st = statusInfo(last.v, base, m);
+  const w0 = inWeek(pts, 0).map(p => p.v), w1 = inWeek(pts, 1).map(p => p.v);
+  const a0 = w0.length ? meanOf(w0) : null, a1 = w1.length ? meanOf(w1) : null;
+  let short;
+  if (a0 != null && a1 != null) {
+    const c = changeWords(a1, a0, base, m);
+    short = c.dir === 0 ? `This week was about the same as last week. Nice and steady!`
+      : c.dir > 0 ? `This week was ${c.text} than last week. Well done!`
+      : `This week was ${c.text} than last week. A one-week change is common and often settles back by itself.`;
+  } else if (a0 != null) short = "There were no results the week before, so there's nothing to compare yet.";
+  else short = CHECKS.includes(m.from) ? `No ${ACT[m.from].quest.toLowerCase()} this week yet.` : "No results this week yet. One short activity will add one.";
+  const recent = pts.filter(p => agoDays(p.d) < 28).map(p => p.v), ar = recent.length ? meanOf(recent) : null;
+  let long = "We're still getting to know your usual.";
+  if (base && ar != null && pts.length > n) {
+    const z = zBetter(ar, base, m);
+    long = Math.abs(z) < 0.5 ? `Since you started on ${shortDate(pts[0].d)}, you've stayed close to where you began. Steady is good!`
+      : z > 0 ? `Since you started on ${shortDate(pts[0].d)}, your results have moved toward ${ar > base.mean ? m.hi : m.lo}. Your practice is paying off!`
+      : `Since you started on ${shortDate(pts[0].d)}, your recent results are ${Math.abs(z) < 1.5 ? "a little " : ""}${ar > base.mean ? m.hi : m.lo} than when you began. Keep going, and keep an eye on the weekly chart below.`;
+  }
+  const way = m.better > 0 ? "Higher" : "Lower";
+  const rows = [...pts].reverse().slice(0, 30).map(p => `<tr><td>${shortDate(p.d)}</td><td>${ACT[p.a].name}</td><td>${fmtVal(p.v, m)}</td><td>${statusInfo(p.v, base, m).text}</td></tr>`).join("");
+  return `${head}
+    <p class="lead" style="margin-top:12px">${esc(m.plain)}</p>
+    <span class="pill-status ${st.tone}">${st.text}</span>
+    <div class="grid-3" style="margin-top:20px">
+      <div class="panel stat"><span>Latest result</span><b>${fmtNum(niceNum(last.v))}<small>${unitOf(m)}</small></b><span>${shortDate(last.d)}</span></div>
+      <div class="panel stat"><span>Short term: this week</span><b>${a0 == null ? "—" : fmtNum(niceNum(a0))}<small>${a0 == null ? "" : unitOf(m)}</small></b>
+        <span>Last week: ${a1 == null ? "no results" : fmtVal(niceNum(a1), m)}</span></div>
+      <div class="panel stat"><span>Long term: last 4 weeks</span><b>${ar == null ? "—" : fmtNum(niceNum(ar))}<small>${ar == null ? "" : unitOf(m)}</small></b>
+        <span>When you started: ${base ? fmtVal(niceNum(base.mean), m) : "—"}</span></div>
+    </div>
+    <div class="grid-2 even" style="margin-top:18px">
+      <div class="panel story"><h3>Short term</h3><p>${short}</p></div>
+      <div class="panel story"><h3>Long term</h3><p>${long}</p></div>
+    </div>
+    <div class="panel plain" style="margin-top:18px">
+      <h2>In plain words</h2>
+      <dl>
+        <dt>What it measures</dt><dd>${m.what}</dd>
+        <dt>Why we track it</dt><dd>${m.why}</dd>
+        <dt>Which way is good</dt><dd>${way} numbers mean ${m.better > 0 ? m.hi : m.lo}. ${m.way || ""}</dd>
+        <dt>Your usual range</dt><dd>${base ? `Between <b>${fmtVal(niceNum(base.mean - base.sd), m)}</b> and <b>${fmtVal(niceNum(base.mean + base.sd), m)}</b>. ${base.fromTest ? `We worked this out from your baseline test${S.bl.finishedAt ? ` on ${shortDate(S.bl.finishedAt)}` : ""}.` : `We worked this out from your first ${base.n} results.`} Most results land inside it, so going outside it now and then is completely normal.` : "We'll work this out after your first few results."}</dd>
+      </dl>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Every result since you started</h2>
+      ${historyChart(pts, base, m)}
+      <p class="howto"><b>How to read this chart:</b> each faint dot is one ${CHECKS.includes(m.from) ? "check" : "activity"}, from your first on the left to your latest on the right (the green dot). The dark line is your recent average, so you can see the overall direction without the day-to-day ups and downs. The shaded band is your usual range.</p>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Week by week</h2>
+      ${weeklyChart(pts, base, m)}
+      <p class="howto"><b>How to read this chart:</b> each dot is your average for one week, with the number written above it. Read from left (8 weeks ago) to right (this week, in green). A flat line inside the band means you're steady. "None" means there were no results that week.</p>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Last week and this week</h2>
+      ${compareChart(pts, base, m)}
+      <p class="howto"><b>How to read this chart:</b> the dots on the left are last week's results and the dots on the right are this week's. The thick line in each is the average. If the two lines are at about the same height, your week was about the same as the one before.</p>
+    </div>
+    <div class="grid-2 even" style="margin-top:18px">
+      <div class="panel"><h2>What can change this number</h2><ul class="bul">${m.affects.map(t => `<li>${t}</li>`).join("")}</ul></div>
+      <div class="panel"><h2>Tips for a fair result</h2><ul class="bul">${m.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
+    </div>
+    <details class="panel numbers" style="margin-top:18px"><summary>See all the numbers</summary>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th><th>Result</th><th>Compared with your usual</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+    <div style="margin-top:22px"><button class="btn secondary" data-go="progress">Back to Progress</button></div>`;
+};
+
+/* ---------- Weekly check-in report ---------- */
+const SUN = `<svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#F2B530" stroke-width="5" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
+  `<line x1="40" y1="8" x2="40" y2="16" transform="rotate(${a} 40 40)"/>`).join("")}</g><circle cx="40" cy="40" r="17" fill="#F7C948"/>
+  <path d="M33 43c2 3 4 4 7 4s5-1 7-4" stroke="#8A5A00" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="34" cy="36" r="2" fill="#8A5A00"/><circle cx="46" cy="36" r="2" fill="#8A5A00"/></svg>`;
+const LEVELS = [
+  { cls: "lv0", short: "All steady", title: "Everything looks steady",
+    text: "Your results this week are within your usual range. That's wonderful. Keep doing what you're doing!" },
+  { cls: "lv1", short: "Keep an eye on", title: "One small thing to keep an eye on",
+    text: "A result was a little different from your usual this week. One-week changes are very common: a cold, a poor night's sleep, a noisy room or a different chair can all do it. There's nothing you need to do. Keep up your activities and we'll look again next week." },
+  { cls: "lv2", short: "Mention at next visit", title: "Worth mentioning at your next check-up",
+    text: "One area has been different from your usual for two weeks or more. This doesn't mean anything is wrong, and there are many everyday reasons for changes like this. It would be a good idea to mention it to your doctor at your next regular visit. You can show them this page." },
+  { cls: "lv3", short: "Talk to your doctor soon", title: "We suggest talking with your doctor soon",
+    text: "A few of your results have been different from your usual for several weeks. Changes like these have many possible causes, and many have simple explanations, like a change in medicine, hearing, eyesight, sleep or stress. Because they've lasted, we suggest calling your doctor's office in the next few weeks to arrange a check-up. Bring this page with you." },
+];
+const LEVEL_ICON = [
+  `<svg class="lv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2E9E66"/><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  `<svg class="lv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2F6FB5"/><path d="M8 24s6-10 16-10 16 10 16 10-6 10-16 10S8 24 8 24z" fill="#fff"/><circle cx="24" cy="24" r="5" fill="#2F6FB5"/></svg>`,
+  `<svg class="lv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#D9930D"/><rect x="13" y="11" width="22" height="27" rx="3" fill="#fff"/><path d="M18 19h12M18 25h12M18 31h7" stroke="#D9930D" stroke-width="3" stroke-linecap="round"/></svg>`,
+  `<svg class="lv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#C2571A"/><path d="M17 12c-3 0-4 2-4 4 0 9 10 20 19 20 2 0 4-1 4-4l-1-4-6-1-2 3c-4-2-7-5-9-9l3-2-1-6z" fill="#fff"/></svg>`,
+];
+
+function weeklyWins(as) {
+  const wk = S.sessions.filter(s => agoDays(s.date) < 7), prev = S.sessions.filter(s => agoDays(s.date) >= 7 && agoDays(s.date) < 14);
+  const dayCount = list => new Set(list.map(s => startOfDay(s.date).getTime())).size;
+  const days = dayCount(wk), prevDays = dayCount(prev), wins = [];
+  if (wk.length) wins.push(`You did <b>${wk.length} ${wk.length === 1 ? "activity" : "activities"}</b> on ${days} ${days === 1 ? "day" : "days"}${days > prevDays ? `, ${days - prevDays} more ${days - prevDays === 1 ? "day" : "days"} than last week` : ""}.`);
+  const sk = streak();
+  if (S.settings.streaks && sk >= 3) wins.push(`You're on a <b>${sk}-day streak</b>. What wonderful consistency!`);
+  const fullDays = [...new Set(wk.map(s => startOfDay(s.date).getTime()))].filter(t => ORDER.every(a => wk.some(s => s.activity === a && startOfDay(s.date).getTime() === t))).length;
+  if (fullDays) wins.push(`You earned all 3 Voice Quest stars on <b>${fullDays} ${fullDays === 1 ? "day" : "days"}</b>.`);
+  CHECKS.forEach(a => { if (wk.some(s => s.activity === a)) wins.push(`You completed your <b>${ACT[a].quest}</b>. Thank you!`); });
+  const holdNow = Math.max(0, ...wk.map(s => s.m.hold || 0)), holdBefore = Math.max(0, ...S.sessions.filter(s => agoDays(s.date) >= 7).map(s => s.m.hold || 0));
+  if (holdNow > holdBefore && holdBefore > 0) wins.push(`New personal best: you held your “ahh” for <b>${fmtNum(holdNow)} seconds</b>!`);
+  const olderEarned = new Set(BADGES.filter(b => b.test(S.sessions.filter(s => agoDays(s.date) >= 7))).map(b => b.id));
+  BADGES.filter(b => earnedIds().has(b.id) && !olderEarned.has(b.id)).forEach(b => wins.push(`You earned a new badge: <b>${b.name}</b>.`));
+  const better = [];
+  as.forEach(a => {
+    if (a.state === "learning" || a.state === "quiet" || !a.base) return;
+    const pts = ptsOf(a.m), w0 = inWeek(pts, 0).map(p => p.v), w1 = inWeek(pts, 1).map(p => p.v);
+    if (a.state === "better") better.push(`Your ${a.m.name.toLowerCase()} is <b>${a.latest.avg > a.base.mean ? a.m.hi : a.m.lo}</b> than when you started.`);
+    else if (a.state === "steady" && w0.length && w1.length && (meanOf(w0) - meanOf(w1)) / a.base.sd * a.m.better >= 0.75)
+      better.push(`Your ${a.m.name.toLowerCase()} was <b>${meanOf(w0) > meanOf(w1) ? a.m.hi : a.m.lo}</b> than last week.`);
+  });
+  wins.push(...better.slice(0, 3));
+  if (!wins.length) wins.push("Opening Trace is a great first step. One short activity this week will start your progress!");
+  return wins;
+}
+
+SCREENS.report = () => {
+  const as = METRICS.map(assess), level = weeklyLevel(as), L = LEVELS[level];
+  const wins = weeklyWins(as);
+  const wk = S.sessions.filter(s => agoDays(s.date) < 7);
+  const days = new Set(wk.map(s => startOfDay(s.date).getTime())).size;
+  const mins = Math.round(wk.reduce((a, s) => a + s.seconds, 0) / 60);
+  const from = new Date(); from.setDate(from.getDate() - 6);
+  const flagged = as.filter(a => ["watch", "lasting", "strong"].includes(a.state)).sort((x, y) => STATE_RANK[y.state] - STATE_RANK[x.state]);
+  const learning = as.filter(a => a.state === "learning");
+  const area = dom => {
+    const list = as.filter(a => domainOf(a.m) === dom);
+    const known = list.filter(a => !["learning", "quiet"].includes(a.state));
+    if (!known.length) return { text: list.some(a => a.state === "quiet") ? "No recent results" : "Still learning your usual", tone: "plain" };
+    const worst = known.reduce((x, y) => (STATE_RANK[y.state] > STATE_RANK[x.state] ? y : x));
+    if (["strong", "lasting"].includes(worst.state)) return { text: "Different from usual for a few weeks", tone: "warn" };
+    if (worst.state === "watch") return { text: "One thing to keep an eye on", tone: "soft" };
+    if (known.some(a => a.state === "better")) return { text: "Improving", tone: "good" };
+    return { text: "Steady", tone: "good" };
+  };
+  const tips = [];
+  CHECKS.forEach(a => { if (checkStatus(a).due) tips.push(`Your <b>${ACT[a].quest}</b> is due. It takes ${ACT[a].mins}.`); });
+  tips.push(days >= 5 ? "Keep aiming for 5 practice days. You did it this week!" : `Aim for 5 practice days next week. You did ${days} this week, so ${Math.max(1, 5 - days)} more would get you there.`);
+  if (level >= 1) tips.push("Keep doing your activities as usual, so we can see whether things settle back.");
+  tips.push("Sit in the same spot, with the same device and similar light, so your results compare fairly.");
+  const changeRow = a => {
+    const word = a.latest.avg > a.base.mean ? a.m.hi : a.m.lo;
+    const how = a.state === "watch" ? "this week" : `${a.run} weeks in a row`;
+    return `<li><div class="grow"><b>${a.m.name}</b> <span class="muted">(${DOMAIN_LABEL[domainOf(a.m)]})</span><br>
+      ${cap(word)} than your usual ${how}. Your usual is about ${fmtVal(niceNum(a.base.mean), a.m)}; recently ${fmtVal(niceNum(a.latest.avg), a.m)}.</div>
+      <button class="btn secondary" data-go="insight" data-arg="${a.m.key}">See details</button></li>`;
+  };
+  return `
+  <button class="btn quiet" data-go="progress">Back to Progress</button>
+  <div class="hero">
+    <div class="hero-sun">${SUN}</div>
+    <div><div class="sub">${shortDate(from)} to ${shortDate(new Date())}</div>
+      <h1 style="margin:2px 0 4px">Your weekly check-in</h1>
+      <p class="lead" style="margin:0">Hello ${esc(S.name)}! ${level === 0 ? "What a lovely week. Here's everything that went well." : "Here's everything that went well, plus a friendly note for the week ahead."}</p></div>
+  </div>
+  <div class="grid-3" style="margin-top:20px">
+    <div class="panel stat"><b>${days}<small> of 7</small></b><span>days you practiced</span></div>
+    <div class="panel stat"><b>${wk.length}</b><span>activities finished</span></div>
+    <div class="panel stat"><b>${mins}</b><span>minutes of practice</span></div>
+  </div>
+  <div class="panel wins" style="margin-top:18px">
+    <h2>Your wins this week</h2>
+    <ul>${wins.map(w => `<li>${star(true)}<span>${w}</span></li>`).join("")}</ul>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h2>How you're doing</h2>
+    <div class="scale" role="img" aria-label="Check-in level ${level + 1} of 4: ${L.short}">
+      ${LEVELS.map((x, i) => `<div class="seg-step ${x.cls} ${i === level ? "on" : ""}"><span>${x.short}</span></div>`).join("")}
+    </div>
+    <div class="level ${L.cls}" style="margin-top:16px">${LEVEL_ICON[level]}<div><h3>${L.title}</h3><p style="margin:6px 0 0">${L.text}</p></div></div>
+    ${flagged.length ? `<h3 style="margin-top:20px">${level >= 2 ? "What we noticed (you can show this to your doctor)" : "What we noticed"}</h3>
+      <ul class="changes">${flagged.map(changeRow).join("")}</ul>` : ""}
+    ${level >= 2 && S.sessions.filter(s => s.activity === "hand").slice(-3).filter(s => s.m.tremorHz).length >= 2
+      ? `<p class="note">Your last few spiral drawings showed a regular wobble (about ${fmtNum(S.sessions.filter(s => s.activity === "hand" && s.m.tremorHz).slice(-1)[0].m.tremorHz)} times a second). That's worth mentioning to your doctor too.</p>` : ""}
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h2>Your three areas</h2>
+    <ul class="areas">${["voice", "eyes", "hand"].map(d => { const a = area(d); return `<li>${tile(DOMAIN_TILE[d])}<b class="grow">${DOMAIN_LABEL[d]}</b><span class="pill-status ${a.tone}">${a.text}</span></li>`; }).join("")}</ul>
+    ${learning.length ? `<p class="sub" style="margin:12px 0 0">Still learning your usual for: ${learning.map(a => `${a.m.name.toLowerCase()} (${a.need} more ${a.need === 1 ? "result" : "results"})`).join(", ")}.</p>` : ""}
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h2>For the week ahead</h2>
+    <ul class="bul">${tips.map(t => `<li>${t}</li>`).join("")}</ul>
+  </div>
+  <div class="panel fine" style="margin-top:18px">
+    <p><b>About this check-in.</b> Trace isn't a medical test and can't diagnose any condition. It only compares you with your own past results, and lots of everyday things (sleep, colds, your microphone, the light in the room) can change them.</p>
+    <p style="margin:0"><b>If you ever notice a sudden change</b>, like trouble speaking, one side of your face drooping, sudden weakness on one side of your body, or sudden trouble seeing, <b>call 911 right away</b>. Don't wait for your next check-in.</p>
+  </div>
+  <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn" data-go="home">Back to Home</button><button class="btn secondary" data-go="progress">Back to Progress</button></div>`;
+};
+
+/* ---------- Sample-history shapes (Profile > Demo tools) ---------- */
+const SAMPLE_SD = { pitchVar: .25, jitter: .15, shimmer: .08, loudness: .06, pause: .05, fixStab: .3, pursuitGain: .05, sacLatency: 22, spiralError: .4, tremor: .05, sizeCV: 2.5 };
+const TREND = { jitter: .004, shimmer: .0015, pitchVar: -.004, pause: .0008, spiralError: .006 };   // per day ago: slow improvement with practice
+const SCENARIOS = {
+  steady: [],
+  week: [["loudness", -1, 7, 2.5], ["pause", 1, 7, 2.5]],
+  one: [["pitchVar", -1, 14, 4.5], ["pause", 1, 14, 4.5]],
+  several: [["pitchVar", -1, 24, 4.5], ["pause", 1, 24, 4.5], ["sacLatency", 1, 23, 4.5], ["fixStab", 1, 23, 4.5], ["tremor", 1, 30, 4.5]],
+};
+function shapeSamples() {
+  const rules = SCENARIOS[S.scenario] || [];
+  S.sessions.forEach(s => {
+    if (s.source !== "sample" || s.back == null || s.shaped) return;
+    s.shaped = true;
+    for (const k in TREND) if (s.m[k] != null) s.m[k] = +(s.m[k] + TREND[k] * s.back).toFixed(3);
+    for (const [k, dir, within, size] of rules) {
+      if (s.m[k] == null || s.back >= within) continue;
+      s.m[k] = +(s.m[k] + dir * size * SAMPLE_SD[k]).toFixed(3);
+      if (k === "tremor") s.m.tremorHz = 5.2;
+    }
+  });
+}
+
+/* =========================================================================
+   6c. FIRST-TIME WELCOME, GUIDED TOUR AND PERSONAL BASELINE TEST
+   The baseline test is a short set of activities done once at the start.
+   Its results become the "usual range" band for every chart and check-in.
+   Steps that can't be done (for example, no camera) can be skipped; those
+   measures then use the person's first few results instead.
+   ========================================================================= */
+const BL_STEPS = [
+  { key: "sound", act: "sound", times: 3, title: "Hold an “ahh” three times", mins: "about 1 min",
+    why: "Three tries give a fair picture of how steady your voice is." },
+  { key: "reading", act: "reading", times: 1, title: "Read a short passage aloud", mins: "about 2 min",
+    why: "Shows how your voice rises and falls, and your usual pauses." },
+  { key: "story", act: "story", times: 1, title: "Tell a short story", mins: "about 1 min",
+    why: "Shows how you sound when you talk naturally." },
+  { key: "eye", act: "eye", times: 1, title: "Eye check", mins: "about 1 min", optional: true,
+    why: "Needs a camera. You can skip it if you don't have one." },
+  { key: "hand", act: "hand", times: 1, title: "Handwriting check", mins: "about 3 min", optional: true,
+    why: "Trace a spiral, then write one sentence on paper." },
+];
+const blStep = act => BL_STEPS.find(st => st.act === act);
+const blCount = st => (S.bl.run ? S.sessions.filter(s => s.baseline === S.bl.run && s.activity === st.act).length : 0);
+const blStepDone = st => blCount(st) >= st.times || !!S.bl.skipped[st.key];
+const blStepsDone = () => BL_STEPS.filter(blStepDone).length;
+
+function baselineVals(m) {
+  if (!S.bl.useRun) return [];
+  return S.sessions.filter(s => s.baseline === S.bl.useRun && (m.from === "all" || s.activity === m.from) && s.m[m.key] != null).map(s => s.m[m.key]);
+}
+function markBaseline(s) {      // called for every new session before it's saved
+  if (S.bl.done || s.back != null) return;      // s.back marks generated sample history
+  const st = blStep(s.activity);
+  if (!st || blStepDone(st)) return;
+  if (!S.bl.run) S.bl.run = "b" + Date.now();
+  s.baseline = S.bl.run;
+}
+function blCheckDone() {
+  if (S.bl.done || !S.bl.run || !BL_STEPS.every(blStepDone)) return false;
+  S.bl.done = true; S.bl.useRun = S.bl.run; S.bl.finishedAt = new Date();
+  return true;
+}
+function afterSave(arg) {
+  if (arg.session.baseline) return go("baseline", { just: arg.session, finished: blCheckDone() });
+  go("complete", arg);
+}
+function blBanner(act) {
+  const st = blStep(act);
+  if (!st || blStepDone(st)) return "";
+  const i = BL_STEPS.indexOf(st) + 1, c = blCount(st);
+  return `<div class="bl-banner">Baseline test, step ${i} of ${BL_STEPS.length}: ${st.title}${st.times > 1 ? ` (try ${c + 1} of ${st.times})` : ""}</div>`;
+}
+const everFullQuest = () => [...new Set(S.sessions.map(s => startOfDay(s.date).getTime()))]
+  .some(t => ORDER.every(a => S.sessions.some(s => s.activity === a && startOfDay(s.date).getTime() === t)));
+
+/* ---------- Home pieces ---------- */
+function blHomeCard() {
+  const done = blStepsDone(), total = BL_STEPS.length;
+  return `<div class="panel home-main bl-card">
+    <div class="eyebrow">First things first</div>
+    <h2 class="card-title">Let's set your personal baseline</h2>
+    <p>A short set of activities (about 10 minutes) that shows us what's usual for you. Every future result is compared with it. You can take breaks between steps.</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="Baseline steps done"><span style="width:${done / total * 100}%"></span></div>
+    <div class="sub" style="margin:6px 0 16px">${done} of ${total} steps done</div>
+    <button class="btn big" data-go="baseline">${ICON.check} ${done ? "Continue my baseline test" : "Start my baseline test"}</button>
+  </div>`;
+}
+function gettingStarted() {
+  if (S.gsHidden) return "";
+  const items = [
+    { done: S.tourDone, title: "Take the quick tour", sub: "See how everything works. About 2 minutes.", btn: `<button class="btn secondary" data-tour="1">Start the tour</button>` },
+    { done: S.bl.done, title: "Set your personal baseline", sub: S.bl.done ? "Done. Your charts now compare you with it." : `${blStepsDone()} of ${BL_STEPS.length} steps done`,
+      btn: `<button class="btn secondary" data-go="baseline">${blStepsDone() ? "Continue" : "Start"}</button>` },
+    { done: everFullQuest(), title: "Earn all 3 Voice Quest stars in one day", sub: "Read aloud, hold a sound and tell a story on the same day.", btn: "" },
+  ];
+  if (items.every(i => i.done)) return "";
+  return `<div class="panel gs">
+    <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h3>Getting started</h3><div class="sub">${items.filter(i => i.done).length} of 3 done</div></div>
+      <button class="btn quiet" id="va-gs-hide">Hide this</button></div>
+    <ol>${items.map((it, i) => `<li class="${it.done ? "done" : ""}"><span class="num ${it.done ? "ok" : ""}">${it.done ? ICON.check : i + 1}</span>
+      <div class="grow"><b>${it.title}</b><div class="sub">${it.sub}</div></div>${it.done ? "" : it.btn}</li>`).join("")}</ol>
+  </div>`;
+}
+
+/* ---------- First-time welcome ---------- */
+SCREENS.hello = () => `<div class="hello">
+  <div class="hero-sun">${SUN}</div>
+  <h1>Nice to meet you, ${esc(S.name)}!</h1>
+  <p class="lead">Trace looks after your voice, eyes and hands with a few friendly minutes a day, and shows you how you're doing over time.</p>
+  <div class="hello-choices">
+    <button class="choice main" data-tour="1"><b>Show me around</b><span>A quick tour of how everything works. About 2 minutes.</span></button>
+    <button class="choice" id="va-skip-tour"><b>Skip the tour</b><span>You can take it any time from Profile.</span></button>
+  </div>
+</div>`;
+
+/* ---------- Baseline test page ---------- */
+const BAND_ART = `<svg viewBox="0 0 300 120" class="band-art" aria-hidden="true">
+  <text x="12" y="18" font-size="13" font-weight="700" fill="var(--blue-strong)">your usual range</text>
+  <rect x="10" y="26" width="280" height="44" rx="8" fill="var(--blue-soft)"/>
+  <polyline points="22,52 62,42 102,56 142,46 182,40 222,54 262,44" fill="none" stroke="var(--navy)" stroke-width="3" stroke-linejoin="round"/>
+  ${[[22, 52], [62, 42], [102, 56], [142, 46], [182, 40], [222, 54], [262, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--blue)"/>`).join("")}
+  <text x="12" y="94" font-size="13" fill="var(--muted)">Each dot is one result.</text>
+  <text x="12" y="112" font-size="13" fill="var(--muted)">Inside the band means “your usual”.</text></svg>`;
+
+SCREENS.baseline = arg => {
+  arg = arg || {};
+  const done = blStepsDone(), total = BL_STEPS.length;
+  if (S.bl.done) {
+    const groups = ["voice", "eyes", "hand"].map(d => {
+      const rows = METRICS.filter(m => domainOf(m) === d).map(m => ({ m, b: baseline(series(m), m) })).filter(x => x.b && x.b.fromTest);
+      return rows.length ? `<h3 class="sect" style="margin-top:14px">${DOMAIN_LABEL[d]}</h3><ul class="kv">${rows.map(({ m, b }) =>
+        `<li><b>${m.name}:</b> about ${fmtVal(niceNum(b.mean), m)} <span class="muted">(usual range ${fmtNum(niceNum(b.mean - b.sd))} to ${fmtNum(niceNum(b.mean + b.sd))})</span></li>`).join("")}</ul>` : "";
+    }).join("");
+    return `
+    <div class="hero"><div class="hero-sun">${SUN}</div>
+      <div><h1 style="margin:0 0 4px">${arg.finished ? "Your baseline is set!" : "Your personal baseline"}</h1>
+      <p class="lead" style="margin:0">${arg.finished ? `Wonderful work, ${esc(S.name)}! ` : ""}Every result from now on is compared with this: your own usual, never anyone else's.</p></div></div>
+    <div class="grid-2 even" style="margin-top:18px">
+      <div class="panel"><h2>What happens next</h2><ul class="bul">
+        <li>The shaded band on your charts now comes from your baseline test${S.bl.finishedAt ? ` on ${shortDate(S.bl.finishedAt)}` : ""}.</li>
+        <li>Do your Daily Voice Quest whenever you like. The eye and handwriting checks will show "Due" when it's time.</li>
+        <li>Your weekly check-in compares each week with this baseline.</li>
+        <li>If you change computer, microphone or camera, retake the baseline from Profile so comparisons stay fair.</li></ul></div>
+      <div class="panel"><h2>How the band works</h2>${BAND_ART}</div>
+    </div>
+    ${groups ? `<div class="panel" style="margin-top:18px"><h2>Your baseline results</h2>${groups}
+      ${BL_STEPS.filter(st => S.bl.skipped[st.key]).length ? `<p class="sub" style="margin:10px 0 0">Skipped steps (${BL_STEPS.filter(st => S.bl.skipped[st.key]).map(st => st.title.toLowerCase()).join(", ")}) will use your first few results instead.</p>` : ""}</div>` : ""}
+    <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn" data-go="home">Go to Home</button><button class="btn secondary" data-go="progress">See my progress</button></div>`;
+  }
+  const just = arg.just, jst = just && blStep(just.activity);
+  const nextSt = BL_STEPS.find(st => !blStepDone(st));
+  return `
+  <button class="btn quiet" data-go="home">Back to Home</button>
+  <h1 style="margin-top:8px">Your personal baseline</h1>
+  <p class="lead">A short set of activities that shows us what's usual for you. We compare all your future results with it, and never with anyone else.</p>
+  ${just ? `<div class="callout good-callout">Nice work! ${jst && blStepDone(jst) ? `Step ${BL_STEPS.indexOf(jst) + 1} is done.` : `That's ${blCount(jst)} of ${jst.times}. Just ${jst.times - blCount(jst)} more to go.`}
+    ${measureDetails(just)}</div>` : ""}
+  <div class="panel" style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${done} of ${total} steps done</b><span class="sub">About 10 minutes in all</span></div>
+    <div class="bar" style="margin:8px 0 4px"><span style="width:${done / total * 100}%"></span></div>
+    <ol class="bl-steps">${BL_STEPS.map((st, i) => {
+      const c = blCount(st), sk = !!S.bl.skipped[st.key], ok = blStepDone(st), isNext = st === nextSt;
+      const status = sk ? "Skipped. We'll use your first few checks instead." : ok ? "Done" : st.times > 1 && c ? `${c} of ${st.times} done` : st.mins;
+      return `<li class="${ok ? "done" : ""} ${isNext ? "next" : ""}"><span class="num ${ok ? "ok" : ""}">${ok ? ICON.check : i + 1}</span>${tile(st.act)}
+        <div class="grow"><b>${st.title}</b><div class="sub">${status}</div>${ok ? "" : `<div class="sub">${st.why}</div>`}</div>
+        ${ok ? "" : `<div class="bl-actions"><button class="btn ${isNext ? "" : "secondary"}" data-go="record" data-arg="${st.act}">${c ? "Do it again" : "Start"}</button>
+          ${st.optional ? `<button class="btn quiet" data-blskip="${st.key}">Skip</button>` : ""}</div>`}</li>`;
+    }).join("")}</ol>
+  </div>
+  <div class="grid-2 even" style="margin-top:18px">
+    <div class="panel"><h2>Why a baseline?</h2><p>Everyone's voice, eyes and handwriting are different. Instead of comparing you with other people, Trace learns what's normal <b>for you</b>, then shows if things stay steady, improve, or change.</p>
+      <p style="margin:0">Take a break whenever you like. You can come back to this page from Home.</p></div>
+    <div class="panel"><h2>How it's used</h2>${BAND_ART}</div>
+  </div>`;
+};
+
+/* ---------- Guided tour ---------- */
+const TOUR = [
+  { tab: "home", sel: null, art: "sun", title: "Welcome to Trace",
+    text: () => "Trace gives your voice, eyes and hands a few friendly minutes of practice each day, and notices how you're doing over time. It only ever compares you with yourself. Let's take a quick look around." },
+  { tab: "home", sel: ".home-main:not([hidden])", title: "Start here every day",
+    text: () => S.bl.done ? "This box always tells you what to do next. Press the big button and Trace picks the right activity for you."
+      : "This box always tells you what to do next. Right now, that's your personal baseline test. After that, it will pick each day's activity for you." },
+  { tab: "home", sel: ".quest-panel", title: "Your Daily Voice Quest",
+    text: () => "Three short voice activities: read aloud, hold a sound and tell a story. Each one earns a star. Earn all 3 in one day to unlock a surprise!" },
+  { tab: "home", sel: ".checkins-panel", title: "Eye and handwriting check-ins",
+    text: () => "A one-minute eye check once a week, and a handwriting check every two weeks. You'll see “Due” here when it's time." },
+  { tab: "activities", sel: "nav button[data-tab=activities]", title: "Activities",
+    text: () => "Every activity lives on this tab, grouped into Voice, Eyes and Hands. You can do any of them, any time." },
+  { tab: "activities", sel: null, art: "mic", title: "Doing an activity",
+    text: () => "The first time, your browser asks to use your microphone or camera. Click “Allow”. Then press Start, follow the steps on the screen, and press Finish. You can pause or stop whenever you like." },
+  { tab: "progress", sel: ".report-cta", title: "Your weekly check-in",
+    text: () => "Once a week, open this for a cheerful summary: your wins, how you're doing, and friendly advice on whether anything is worth mentioning to your doctor." },
+  { tab: "progress", sel: ".insight", title: "Your insights",
+    text: () => "Each box shows one measurement, like how steady your voice is. The shaded band is your usual range, which comes from your baseline. Press “See more about this” for a simple explanation and bigger charts." },
+  { tab: "history", sel: "nav button[data-tab=history]", title: "History",
+    text: () => "Every activity you've done, newest first. Tap one to see its results, play back your recording or look at your handwriting photo." },
+  { tab: "profile", sel: "#va-help-panel", title: "Profile and settings",
+    text: () => "Make the text bigger, turn on high contrast or set a reminder. You can replay this tour, or retake your baseline, from here too." },
+  { tab: null, sel: null, art: "sun", title: "You're all set!",
+    text: () => S.bl.done ? "That's everything. Enjoy your activities, and remember: steady practice is what counts."
+      : "One last thing: your personal baseline. It's about 10 minutes of activities that show us what's usual for you, and you can take breaks between steps." },
+];
+let tourAt = -1;
+function startTour() { S.onboarded = true; tourAt = 0; showTourStep(); }
+function clearTourUI() {
+  $$(".tour-spot").forEach(e => e.classList.remove("tour-spot"));
+  ["#va-tour", "#va-tour-scrim"].forEach(sel => { const e = root.querySelector(sel); if (e) e.remove(); });
+}
+function endTour() {
+  clearTourUI(); tourAt = -1; S.tourDone = true;
+  go(S.bl.done ? "home" : "baseline");
+}
+function showTourStep() {
+  const st = TOUR[tourAt], last = tourAt === TOUR.length - 1;
+  if (st.tab && S.tab !== st.tab) go(st.tab);
+  clearTourUI();
+  const el = st.sel ? root.querySelector(st.sel) : null;
+  if (el) { el.scrollIntoView({ block: "nearest" }); el.classList.add("tour-spot"); }
+  else root.insertAdjacentHTML("beforeend", `<div class="tour-scrim" id="va-tour-scrim"></div>`);
+  const art = st.art === "sun" ? SUN : st.art === "mic" ? `<span class="tour-mic">${ICON.mic}</span>` : "";
+  root.insertAdjacentHTML("beforeend", `<div class="tour" id="va-tour" role="dialog" aria-modal="true" aria-labelledby="va-tour-title">
+    <div class="tour-top"><span class="sub">Step ${tourAt + 1} of ${TOUR.length}</span><button class="btn quiet" id="va-tour-skip">${last ? "Close" : "Skip tour"}</button></div>
+    <div class="tour-body">${art ? `<div class="tour-art">${art}</div>` : ""}<div><h2 id="va-tour-title">${st.title}</h2><p>${st.text()}</p></div></div>
+    <div class="tour-dots" aria-hidden="true">${TOUR.map((_, i) => `<span class="${i === tourAt ? "on" : ""}"></span>`).join("")}</div>
+    <div class="tour-btns"><button class="btn secondary" id="va-tour-back" ${tourAt === 0 ? "disabled" : ""}>Back</button>
+      <button class="btn" id="va-tour-next">${last ? (S.bl.done ? "Finish" : "Start my baseline") : "Next"}</button></div></div>`);
+  const card = root.querySelector("#va-tour");
+  const r = el && el.getBoundingClientRect(), rr = root.getBoundingClientRect();
+  card.classList.add(r && (r.top + r.bottom) / 2 - rr.top > rr.height * 0.5 ? "at-top" : "at-bottom");
+  card.querySelector("#va-tour-next").onclick = () => (last ? endTour() : (tourAt++, showTourStep()));
+  card.querySelector("#va-tour-back").onclick = () => { if (tourAt > 0) { tourAt--; showTourStep(); } };
+  card.querySelector("#va-tour-skip").onclick = endTour;
+  card.querySelector("#va-tour-next").focus();
+}
+root.addEventListener("keydown", e => { if (e.key === "Escape" && tourAt >= 0) endTour(); });
+
+/* =========================================================================
+   7. RECORDING + VOICE ANALYSIS
+   In Colab: the microphone is recorded here, turned into a 16 kHz WAV file,
+   sent to Python in small pieces, and measured by openSMILE (Cell 2).
+   Anywhere else (preview mode): the same recording runs, but the numbers are samples.
+   ========================================================================= */
+const SERVED = !!window.TRACE_SERVER;            // opened in its own tab by Cell 7
+const HAS_COLAB = SERVED || !!(window.google && google.colab && google.colab.kernel && google.colab.kernel.invokeFunction);
+const MAX_SEC = { reading: 180, sound: 30, story: 180 };
+
+async function callPython(name, args) {
+  if (SERVED) {
+    const res = await fetch("api/" + name, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    if (!res.ok) throw new Error("The Python server answered " + res.status);
+    return await res.json();
+  }
+  const r = await google.colab.kernel.invokeFunction(name, args, {});
+  const d = r && r.data && r.data["application/json"];
+  if (!d) throw new Error("The Python cell didn't answer.");
+  return d;
+}
+
+async function checkEngine() {
+  const el = $("#va-mode");
+  const set = (live, txt) => { el.classList.toggle("live", live); el.textContent = txt; };
+  if (!HAS_COLAB) return set(false, "Preview mode: results are samples");
+  try {
+    const d = await callPython("trace.ping", []);
+    if (d.vision) set(true, "Connected: openSMILE " + d.version + ", eye and handwriting analysis");
+    else set(false, "Voice analysis is connected. Run Cell 3 for eyes and handwriting, then this cell again.");
+  } catch (e) {
+    set(false, SERVED ? "The analysis isn't running. Run Cells 1 to 3 and Cell 7 again, then reload this page."
+                      : "The analysis isn't running yet. Run Cells 1 to 3, then this cell again.");
+  }
+}
+
+/* Send text (base64 audio or JSON) to a Python function in small pieces. */
+async function sendToPython(fn, text, args) {
+  const SIZE = 400000, n = Math.max(1, Math.ceil(text.length / SIZE));
+  const id = "u" + Date.now() + Math.random().toString(36).slice(2, 7);
+  let d;
+  try {
+    for (let i = 0; i < n; i++) await callPython("trace.chunk", [id, i, text.slice(i * SIZE, (i + 1) * SIZE)]);
+    d = await callPython(fn, [id, n, ...args]);
+  } catch (e) {
+    throw new Error("The analysis isn't running. Run Cells 1 to 3 in the notebook, then run the app cell again.");
+  }
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+
+/* The ONE place the app gets voice measurements. */
+async function analyzeRecording(activity, seconds, wav, hold) {
+  if (!HAS_COLAB) return { m: sampleMeasures(activity, seconds, hold), source: "sample" };
+  const d = await sendToPython("voice.analyze", toBase64(wav), [activity, seconds]);
+  return { m: d.measures, source: "opensmile" };
+}
+
+/* Join the recorded pieces, resample to 16 kHz mono, and build a WAV file. */
+async function toWav16k(chunks, rate) {
+  const n = chunks.reduce((a, c) => a + c.length, 0);
+  const all = new Float32Array(n);
+  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const target = 16000;
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(n * target / rate)), target);
+  const buf = off.createBuffer(1, n, rate); buf.copyToChannel(all, 0);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  return encodeWav((await off.startRendering()).getChannelData(0), target);
+}
+function encodeWav(x, rate) {
+  const buf = new ArrayBuffer(44 + x.length * 2), v = new DataView(buf);
+  const str = (at, t) => { for (let i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); str(8, "WAVE");
+  str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, x.length * 2, true);
+  for (let i = 0, at = 44; i < x.length; i++, at += 2) {
+    const c = Math.max(-1, Math.min(1, x[i]));
+    v.setInt16(at, c < 0 ? c * 0x8000 : c * 0x7fff, true);
+  }
+  return new Uint8Array(buf);
+}
+function toBase64(bytes) {
+  let t = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(t);
+}
+
+function sourceNote(s) {
+  if (s.source === "opensmile") return "Measured by openSMILE (eGeMAPS) in your Colab notebook.";
+  if (s.source === "colab") return s.activity === "eye"
+    ? "Eyes found by MediaPipe in your browser, then measured in your Colab notebook."
+    : "Measured in your Colab notebook (spiral analysis and OpenCV).";
+  if (s.audio || s.live) return "Preview mode: these numbers are samples, not measured.";
+  return "Sample session: made-up numbers.";
+}
+/* Measurements shown as text only (no chart) */
+const EXTRA = {
+  hold: ["Longest hold", "sec"], hnr: ["Clarity (HNR)", "dB"],
+  intrusions: ["Small eye jumps while holding still", "per 10 sec"], pursuitLag: ["Following delay", "ms"],
+  catchUp: ["Catch-up jumps while following", "per 10 sec"], sacAccuracy: ["Jump landing accuracy", "%"],
+  blinkRate: ["Blinks", "per minute"],
+  spiralTime: ["Time to trace the spiral", "sec"], penLifts: ["Pen lifts", ""], tremorHz: ["Wobble rhythm", "times a second"],
+  slantDeg: ["Writing slant", "degrees (+ leans right)"], slantSD: ["Slant variation", "degrees"],
+  baselineWobble: ["Line straightness (wobble)", "% of letter height"], lineDrift: ["Line drift", "degrees"],
+};
+function extraLines(s) {
+  return Object.entries(EXTRA).filter(([k]) => s.m[k] != null)
+    .map(([k, [label, unit]]) => `<li><b>${label}:</b> ${fmtNum(s.m[k])} ${unit}</li>`).join("");
+}
+function measureDetails(s) {
+  const rows = METRICS.filter(m => s.m[m.key] != null).map(m => `<li><b>${m.name}:</b> ${fmtNum(s.m[m.key])} ${m.unit}</li>`).join("") + extraLines(s);
+  return `<details class="measures"><summary>Measurements from this session</summary>
+    <ul class="kv">${rows}</ul><p class="sub" style="margin:0">${sourceNote(s)}</p></details>`;
+}
+
+let rec = null;
+function stopRecording() {
+  if (!rec) return;
+  clearInterval(rec.tick);
+  if (rec.proc) rec.proc.onaudioprocess = null;
+  if (rec.stream) rec.stream.getTracks().forEach(t => t.stop());
+  if (rec.ctx && rec.ctx.state !== "closed") rec.ctx.close().catch(() => {});
+  rec = null;
+}
+
+function onSamples(x) {
+  if (!rec) return;
+  let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
+  const rms = Math.sqrt(sum / x.length), dt = x.length / rec.rate;
+  rec.level = rms;
+  if (rec.state === "calibrating") { rec.noise.push(rms); return; }
+  if (rec.state !== "recording") return;
+  rec.chunks.push(new Float32Array(x));
+  rec.elapsed += dt;
+  if (rms > rec.threshold) { rec.run += dt; rec.voiced += dt; rec.quiet = 0; }
+  else { rec.quiet += dt; if (rec.quiet > 0.3) rec.run = 0; }
+  rec.bestRun = Math.max(rec.bestRun, rec.run);
+}
+
+const AFTER = {
+  record(activity) {
+    rec = { activity, state: "idle", elapsed: 0, level: 0, chunks: [], noise: [], threshold: 0.02, run: 0, bestRun: 0, voiced: 0, quiet: 0 };
+    const me = rec;
+    const bars = $$("#va-wave span"), levels = bars.map(() => 0);
+    const hint = $("#va-hint"), err = $("#va-err"), start = $("#va-start"), pause = $("#va-pause"), fin = $("#va-finish");
+    const still = () => S.settings.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const showError = msg => {
+      err.innerHTML = `<p style="margin:0 0 12px">${esc(msg)}</p><button class="btn" data-go="record" data-arg="${activity}">Try again</button>`;
+      err.hidden = false; hint.textContent = "";
+      [start, pause, fin].forEach(b => (b.disabled = true));
+    };
+
+    async function finish() {
+      if (rec !== me || me.state === "saving" || me.elapsed < 2) return;
+      me.state = "saving";
+      [start, pause, fin].forEach(b => (b.disabled = true));
+      if (me.proc) me.proc.onaudioprocess = null;
+      if (me.stream) me.stream.getTracks().forEach(t => t.stop());
+      hint.textContent = HAS_COLAB ? "Measuring your voice with openSMILE…" : "Saving your session…";
+      try {
+        const wav = await toWav16k(me.chunks, me.rate);
+        const result = await analyzeRecording(activity, me.elapsed, wav, me.bestRun);
+        if (rec === me) saveSession(activity, me.elapsed, result, wav);
+      } catch (e) {
+        if (rec === me) showError((e && e.message) || String(e));
+      }
+    }
+
+    const tick = () => {
+      if (rec !== me) return;
+      const on = me.state === "recording";
+      levels.push(on ? me.level : 0); levels.shift();
+      bars.forEach((b, i) => {
+        b.style.height = (on && still() ? 50 : Math.max(6, Math.min(100, 6 + Math.sqrt(levels[i]) * 230))) + "%";
+      });
+      $("#va-timer").textContent = mmss(me.elapsed);
+      if (activity === "sound") {
+        const p = Math.min(1, me.bestRun / SOUND_GOAL);
+        $("#petals").style.transform = `scale(${.3 + .7 * p})`;
+        $("#va-bloom").style.width = p * 100 + "%";
+      }
+      if (!on) return;
+      if (me.voiced < 0.3 && me.elapsed > 5) hint.textContent = "We can't hear you yet. Try a little louder, or move closer to the microphone.";
+      else if (me.voiced >= 0.3 && activity === "sound") hint.textContent = me.bestRun >= SOUND_GOAL ? "Your flower is in full bloom!" : "Keep holding the sound…";
+      else if (me.voiced >= 0.3) hint.textContent = me.elapsed < 25 ? "Take your time. There's no rush." : "Lovely. Finish whenever you're ready.";
+      fin.disabled = me.elapsed < 2;
+      if (activity === "sound" && me.bestRun > 1 && me.quiet > 1.5) finish();      // stops on its own
+      else if (me.elapsed >= MAX_SEC[activity]) finish();
+    };
+    me.tick = setInterval(tick, 90);
+    tick();
+
+    start.onclick = async () => {
+      start.disabled = true;
+      hint.textContent = "Asking to use your microphone…";
+      try {
+        // Browser "voice cleanup" is turned off so openSMILE measures the real voice.
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+        if (rec !== me) { stream.getTracks().forEach(t => t.stop()); return; }
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        await ctx.resume();
+        const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain();
+        mute.gain.value = 0; src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+        proc.onaudioprocess = ev => { if (rec === me) onSamples(ev.inputBuffer.getChannelData(0)); };
+        Object.assign(me, { stream, ctx, proc, rate: ctx.sampleRate, state: "calibrating" });
+      } catch (e) {
+        return showError(e && e.name === "NotAllowedError"
+          ? "The microphone is blocked. Click the microphone icon in your browser's address bar, choose Allow, then press Try again."
+          : "We couldn't find a microphone. Check that one is plugged in and turned on, then press Try again.");
+      }
+      // Listen to the room for a moment, so "voice" means louder than the background.
+      hint.textContent = "Getting ready. Stay quiet for a moment…";
+      await new Promise(r => setTimeout(r, 900));
+      if (rec !== me) return;
+      const sorted = [...me.noise].sort((x, y) => x - y);
+      const floor = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0.004;
+      me.threshold = Math.min(0.06, Math.max(0.006, floor * 3.5));
+      me.state = "recording"; pause.disabled = false;
+      hint.textContent = activity === "sound" ? "Say “ahh” now." : "Go ahead whenever you're ready.";
+    };
+
+    pause.onclick = () => {
+      if (me.state === "recording") { me.state = "paused"; pause.innerHTML = ICON.play + " Resume"; hint.textContent = "Paused. Take a breath, then press Resume."; }
+      else if (me.state === "paused") { me.state = "recording"; pause.innerHTML = ICON.pause + " Pause"; hint.textContent = "Recording again."; }
+    };
+    fin.onclick = finish;
+  },
+};
+
+function saveSession(activity, seconds, result, wav) {
+  const before = earnedIds(), starsBefore = starsToday();
+  const s = { id: uid(), date: new Date(), activity, seconds, m: result.m, source: result.source,
+              audio: wav ? URL.createObjectURL(new Blob([wav], { type: "audio/wav" })) : null };
+  if (activity === "reading") { s.detail = `Chapter ${S.chapter + 1}: ${CHAPTERS[S.chapter].title}`; S.chapter = (S.chapter + 1) % 5; }
+  if (activity === "story") { s.detail = STORIES[S.storyCount % STORIES.length].title; S.storyCount++; }
+  if (activity === "sound") s.detail = `Held “ahh” for ${fmtNum(s.m.hold)} sec`;
+  markBaseline(s); S.sessions.push(s);
+  const after = earnedIds();
+  afterSave({ session: s, newBadges: BADGES.filter(b => after.has(b.id) && !before.has(b.id)), unlocked: starsBefore < 3 && starsToday() === 3 });
+}
+
+function saveCheck(activity, seconds, result, detail, extra) {
+  const before = earnedIds();
+  const s = Object.assign({ id: uid(), date: new Date(), activity, seconds, m: result.m, notes: result.notes || [],
+                            source: result.source, live: !!result.live, detail }, extra || {});
+  markBaseline(s); S.sessions.push(s);
+  const after = earnedIds();
+  afterSave({ session: s, newBadges: BADGES.filter(b => after.has(b.id) && !before.has(b.id)), unlocked: false });
+}
+
+/* =========================================================================
+   7b. CAMERA (shared by the eye check and the handwriting photo)
+   ========================================================================= */
+let cam = null, eyeRun = null;
+async function startCamera(video, size) {
+  if (cam) { cam.stream.getTracks().forEach(t => t.stop()); cam = null; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: Object.assign({ facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, size || {}) });
+  video.srcObject = stream; video.muted = true; video.playsInline = true;
+  await video.play();
+  cam = { stream, video };
+}
+function stopCamera() {
+  const exitFull = !!(eyeRun && eyeRun.enteredFull);
+  if (eyeRun) { eyeRun.dead = true; cancelAnimationFrame(eyeRun.raf); eyeRun = null; }
+  if (cam) { cam.stream.getTracks().forEach(t => t.stop()); cam = null; }
+  const st = root.querySelector("#va-stage"); if (st) st.remove();
+  if (exitFull && document.fullscreenElement === root && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+
+/* =========================================================================
+   7c. EYE CHECK ("Butterfly Watch")
+   MediaPipe Face Landmarker finds 478 points on the face, including both irises.
+   For each camera frame we work out where each iris sits inside its eye, and send
+   only those numbers (plus where the butterfly was) to Python in Cell 3.
+   ========================================================================= */
+const MP_VER = "0.10.14";
+const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MP_MODELS = [
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+  "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/resolve/main/face_landmarker.task",
+];
+let landmarkerP = null;
+function loadLandmarker() {
+  if (window.TRACE_FAKE_LANDMARKER) return Promise.resolve(window.TRACE_FAKE_LANDMARKER);   // automated tests only
+  if (!landmarkerP) landmarkerP = (async () => {
+    let mod = null;
+    for (const url of [MP_BASE, MP_BASE + "/vision_bundle.mjs", MP_BASE + "/+esm"]) {
+      try {
+        const m = await import(url);
+        mod = m && m.FilesetResolver ? m : m && m.default;
+        if (mod && mod.FilesetResolver) break;
+      } catch (e) { /* try the next address */ }
+    }
+    if (!mod || !mod.FilesetResolver) throw new Error("MediaPipe didn't load");
+    const files = await mod.FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
+    let last;
+    for (const model of MP_MODELS) for (const delegate of ["GPU", "CPU"]) {
+      try {
+        return await mod.FaceLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: model, delegate },
+          runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
+      } catch (e) { last = e; }
+    }
+    throw last;
+  })().catch(e => { landmarkerP = null; throw e; });
+  return landmarkerP;
+}
+
+/* Where each iris sits inside its eye: along the line between the eye corners (rx)
+   and across it (ry). Both eyes are averaged. Points: 33/133 and 362/263 are eye
+   corners, 468 and 473 are the iris centres, 1 is the nose tip.                      */
+function readEyes(lm, W, H) {
+  const P = i => ({ x: lm[i].x * W, y: lm[i].y * H });
+  const one = (a, b, iris) => {
+    const A = P(a), B = P(b), I = P(iris), dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy;
+    return [((I.x - A.x) * dx + (I.y - A.y) * dy) / L2, ((I.y - A.y) * dx - (I.x - A.x) * dy) / L2];
+  };
+  const r = one(33, 133, 468), l = one(362, 263, 473);
+  return { rx: (r[0] + l[0]) / 2, ry: (r[1] + l[1]) / 2, hx: lm[1].x, hy: lm[1].y,
+           width: Math.hypot(P(263).x - P(33).x, P(263).y - P(33).y) / W };
+}
+
+const BUTTERFLY = `<svg viewBox="0 0 64 64" aria-hidden="true">
+  <g class="wing"><path d="M32 30C20 8 4 10 8 26c2 8 14 8 24 6z" fill="#A486DE"/><path d="M32 34c-12 2-22 12-14 18 6 4 12-6 14-16z" fill="#7FB3E8"/></g>
+  <g class="wing"><path d="M32 30C44 8 60 10 56 26c-2 8-14 8-24 6z" fill="#A486DE"/><path d="M32 34c12 2 22 12 14 18-6 4-12-6-14-16z" fill="#7FB3E8"/></g>
+  <ellipse cx="32" cy="33" rx="2.6" ry="11" fill="#0F2B46"/><circle cx="32" cy="32" r="2.4" fill="#F2B530"/></svg>`;
+
+function eyeParts() {
+  const CAL = [[.5, .5], [.1, .5], [.9, .5], [.5, .15], [.5, .85]];
+  const parts = [{ ph: "msg", dur: 3000, label: "Warm-up", msg: "Warm-up: look at the butterfly wherever it goes.", pos: () => [.5, .5] }];
+  CAL.forEach((p, k) => parts.push({ ph: "cal", k, dur: 1600, label: "Warm-up", pos: () => p }));
+  parts.push({ ph: "msg", dur: 3000, label: "Hold still", msg: "Keep looking at the butterfly. Try to keep your eyes still.", pos: () => [.5, .5] });
+  parts.push({ ph: "fix", dur: 10000, label: "Hold still", pos: () => [.5, .5] });
+  parts.push({ ph: "msg", dur: 3000, label: "Follow", msg: "Follow the butterfly with your eyes as it floats.", pos: () => [.5, .5] });
+  parts.push({ ph: "pur", dur: 15000, label: "Follow", pos: t => [.5 + .38 * Math.sin(2 * Math.PI * .2 * t / 1000), .5] });
+  parts.push({ ph: "msg", dur: 3000, label: "Jump", msg: "Look at the butterfly as soon as it jumps.", pos: () => [.5, .5] });
+  const sched = []; let at = 1200, side = Math.random() < .5 ? 1 : -1;
+  for (let i = 0; i < 10; i++) { sched.push([at, .5 + .35 * side]); at += 1300 + Math.random() * 600; side = -side; }
+  parts.push({ ph: "sac", dur: at + 600, label: "Jump", pos: t => { let x = .5; for (const [s, px] of sched) if (t >= s) x = px; return [x, .5]; } });
+  return parts;
+}
+
+SCREENS.eye = () => `
+  <button class="btn quiet" data-go="activities">Back to activities</button>
+  <h1 style="margin-top:8px">${ACT.eye.name}</h1>
+  <p class="lead">Follow a butterfly with your eyes. It takes about a minute.</p>
+  <div class="rec-grid">
+    <div class="panel">
+      <div class="cam-wrap"><video id="va-cam" class="mirror" playsinline muted></video>
+        <div class="cam-empty" id="va-cam-empty">${ICON.camera}<span>Your camera picture will appear here</span></div></div>
+      <p class="rec-hint" id="va-eye-status" aria-live="polite">Press Turn on camera to begin.</p>
+      <div class="error-box" id="va-err" role="alert" hidden></div>
+      <div class="rec-btns" style="grid-template-columns:1fr 1fr">
+        <button class="btn secondary" id="va-cam-on">${ICON.camera} Turn on camera</button>
+        <button class="btn" id="va-eye-go" disabled>${ICON.eye} Begin</button>
+      </div>
+      <p class="demo-note">The video stays in this browser tab. Only the position of your eyes is measured.</p>
+    </div>
+    <div class="stack">
+      <div class="panel"><h3>Before you start</h3><ol class="steps" style="margin-top:8px">
+        <li>Sit about an arm's length from the screen, with light on your face, not behind you.</li>
+        <li>Keep your glasses on if you wear them. Rest your elbows on the table to help keep your head still.</li>
+        <li>Move only your eyes, not your head.</li></ol></div>
+      <div class="panel"><h3>The four parts</h3><ol class="steps" style="margin-top:8px">
+        <li><b>Warm-up:</b> look at the butterfly in 5 spots.</li>
+        <li><b>Hold still:</b> keep looking at it for 10 seconds.</li>
+        <li><b>Follow:</b> it floats slowly from side to side.</li>
+        <li><b>Jump:</b> look at it as soon as it jumps.</li></ol></div>
+    </div>
+  </div>`;
+
+AFTER.eye = () => {
+  const video = $("#va-cam"), status = $("#va-eye-status"), onBtn = $("#va-cam-on"), goBtn = $("#va-eye-go"), err = $("#va-err");
+  const run = { dead: false, raf: 0, lastT: -1, lastSeen: 0, cur: null };
+  let lm = null, bfly = null;
+  eyeRun = run;
+  const showErr = msg => {
+    err.innerHTML = `<p style="margin:0 0 12px">${esc(msg)}</p><button class="btn" data-go="eye">Try again</button>`;
+    err.hidden = false; status.textContent = ""; onBtn.disabled = goBtn.disabled = true;
+  };
+
+  const place = now => {
+    const c = run.cur, p = c.pos(now - c.start);
+    if (run.pos && c.ph === "sac" && p[0] !== run.pos[0]) run.jumps.push({ t: Math.round(now - run.t0), from: run.pos[0], to: p[0] });
+    run.pos = p;
+    bfly.style.left = p[0] * 100 + "%"; bfly.style.top = p[1] * 100 + "%";
+  };
+  const record = (now, eyes, blink) => {
+    const d = run.samples, c = run.cur, [x, y] = run.pos, r = v => (v == null ? null : +v.toFixed(5));
+    d.t.push(Math.round(now - run.t0)); d.pt.push(Math.round(now - c.start)); d.ph.push(c.ph); d.k.push(c.k || 0);
+    d.tx.push(+x.toFixed(4)); d.ty.push(+y.toFixed(4)); d.face.push(eyes ? 1 : 0); d.blink.push(+blink.toFixed(3));
+    d.rx.push(r(eyes && eyes.rx)); d.ry.push(r(eyes && eyes.ry)); d.hx.push(r(eyes && eyes.hx)); d.hy.push(r(eyes && eyes.hy));
+  };
+  const setup = eyes => {
+    if (!eyes) { status.textContent = "Looking for your face. Make sure your whole face is in the picture."; goBtn.disabled = true; return; }
+    status.textContent = eyes.width < 0.11 ? "Face found. Please move a little closer to the screen."
+      : eyes.width > 0.45 ? "Face found. Please sit back a little."
+      : "Your face is in a good spot. Press Begin when you're ready.";
+    goBtn.disabled = false;
+  };
+  const loop = () => {
+    if (run.dead) return;
+    const now = performance.now();
+    if (run.cur) place(now);
+    if (video.readyState >= 2 && video.currentTime !== run.lastT) {
+      run.lastT = video.currentTime;
+      let res = null;
+      try { res = lm.detectForVideo(video, now); } catch (e) { /* skip this frame */ }
+      const f = res && res.faceLandmarks && res.faceLandmarks[0];
+      let eyes = null, blink = 0;
+      if (f && f.length > 473) {
+        eyes = readEyes(f, video.videoWidth || 640, video.videoHeight || 480);
+        const cats = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
+        const sc = n => { const c = cats.find(c => c.categoryName === n); return c ? c.score : 0; };
+        blink = (sc("eyeBlinkLeft") + sc("eyeBlinkRight")) / 2;
+        run.lastSeen = now;
+      }
+      if (run.cur) {
+        record(now, eyes, blink);
+        $("#va-stage-face").textContent = now - run.lastSeen > 1500 ? "We can't see your face. Please look at the screen." : "";
+      } else setup(eyes);
+    }
+    run.raf = requestAnimationFrame(loop);
+  };
+
+  onBtn.onclick = async () => {
+    onBtn.disabled = true; status.textContent = "Turning on the camera…";
+    try { await startCamera(video); }
+    catch (e) {
+      return showErr(e && e.name === "NotAllowedError"
+        ? "The camera is blocked. Click the camera icon in your browser's address bar, choose Allow, then press Try again."
+        : "We couldn't find a camera. Check that one is connected and not in use by another app, then press Try again.");
+    }
+    if (eyeRun !== run) return;
+    $("#va-cam-empty").hidden = true;
+    status.textContent = "Loading the eye tracker. The first time takes a few seconds…";
+    try { lm = await loadLandmarker(); }
+    catch (e) { return showErr("The eye tracker (MediaPipe) couldn't load. Check your internet connection and use Chrome or Edge, then press Try again."); }
+    if (eyeRun !== run) return;
+    status.textContent = "Looking for your face…";
+    loop();
+  };
+
+  goBtn.onclick = async () => {
+    goBtn.disabled = onBtn.disabled = true;
+    const stage = document.createElement("div");
+    stage.className = "stage"; stage.id = "va-stage";
+    stage.innerHTML = `<div class="stage-msg" id="va-stage-msg" aria-live="polite"></div><div class="bfly" id="va-bfly">${BUTTERFLY}</div>
+      <div class="stage-bar"><span id="va-stage-part"></span><span class="stage-face" id="va-stage-face"></span>
+      <button class="btn secondary" id="va-stage-stop">Stop</button></div>`;
+    root.appendChild(stage);
+    bfly = stage.querySelector("#va-bfly");
+    stage.querySelector("#va-stage-stop").onclick = () => go("eye");
+    try { if (!document.fullscreenElement && root.requestFullscreen) { await root.requestFullscreen(); run.enteredFull = true; } } catch (e) { /* fine inside the notebook frame */ }
+    run.samples = { t: [], pt: [], ph: [], k: [], tx: [], ty: [], face: [], blink: [], rx: [], ry: [], hx: [], hy: [] };
+    run.jumps = []; run.pos = null; run.t0 = performance.now();
+    for (const part of eyeParts()) {
+      if (run.dead) return;
+      run.cur = Object.assign(part, { start: performance.now() });
+      $("#va-stage-msg").textContent = part.msg || "";
+      $("#va-stage-part").textContent = part.label;
+      await new Promise(r => setTimeout(r, part.dur));
+    }
+    if (run.dead) return;
+    const data = Object.assign({}, run.samples, { jumps: run.jumps });
+    const seconds = (performance.now() - run.t0) / 1000;
+    stopCamera();
+    status.textContent = HAS_COLAB ? "Measuring your eye movements…" : "Saving your check…";
+    try {
+      let result;
+      if (HAS_COLAB) {
+        const d = await sendToPython("eye.analyze", JSON.stringify(data), []);
+        result = { m: d.measures, notes: d.notes, source: "colab" };
+      } else result = { m: sampleMeasures("eye"), source: "sample", live: true };
+      if (S.tab === "eye") saveCheck("eye", seconds, result, "Warm-up, hold still, follow and jump");
+    } catch (e) {
+      if (S.tab === "eye") showErr((e && e.message) || String(e));
+    }
+  };
+};
+
+/* =========================================================================
+   7d. HANDWRITING CHECK ("Writing Desk")
+   Part 1: trace a spiral on screen (pen positions + times go to Python).
+   Part 2: a photo of one handwritten sentence (measured with OpenCV in Python).
+   ========================================================================= */
+const GUIDE = { cx: .5, cy: .5, r0: .03, rmax: .44, turns: 3 };
+const PHOTO_KEYS = ["sizeCV", "slantDeg", "slantSD", "baselineWobble", "lineDrift"];
+
+SCREENS.hand = () => `
+  <button class="btn quiet" data-go="activities">Back to activities</button>
+  <h1 style="margin-top:8px">${ACT.hand.name}</h1>
+  <p class="lead">Two short parts: trace a spiral, then write one sentence on paper.</p>
+  <div class="steps-tabs"><span class="stab on" id="va-stab1">1. Trace the spiral</span><span class="stab" id="va-stab2">2. Paper sample</span></div>
+  <div id="va-hand1" class="rec-grid">
+    <div class="panel"><canvas id="va-spiral" class="spiral" aria-label="Spiral tracing area"></canvas></div>
+    <div class="stack">
+      <div class="panel"><h3>What to do</h3><ol class="steps" style="margin-top:8px">
+        <li>Put your finger, stylus or mouse on the green dot in the middle.</li>
+        <li>Trace along the grey line, going outward, at a comfortable speed.</li>
+        <li>Keep the line as smooth as you can. It's fine to lift and carry on.</li></ol>
+        <p class="sub" style="margin:8px 0 0">Use the same tool each time (finger, stylus or mouse) so your results compare fairly.</p></div>
+      <div class="panel">
+        <p class="rec-hint" id="va-spiral-hint" aria-live="polite" style="text-align:left;margin-top:0">Start at the green dot.</p>
+        <div class="rec-btns" style="grid-template-columns:1fr 1fr">
+          <button class="btn secondary" id="va-spiral-clear">Start over</button>
+          <button class="btn" id="va-spiral-next" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="va-hand2" class="rec-grid" hidden>
+    <div class="panel">
+      <div class="cam-wrap"><video id="va-cam" playsinline muted hidden></video><img id="va-photo" alt="Your handwriting photo" hidden>
+        <div class="cam-empty" id="va-cam-empty">${ICON.pen}<span>Your handwriting photo will appear here</span></div></div>
+      <div class="rec-btns" style="grid-template-columns:1fr 1fr;margin-top:14px">
+        <button class="btn secondary" id="va-photo-cam">${ICON.camera} Use camera</button>
+        <button class="btn secondary" id="va-photo-up">${ICON.upload} Upload photo</button>
+      </div>
+      <input type="file" id="va-photo-file" accept="image/*" hidden>
+      <button class="btn" id="va-photo-snap" hidden style="width:100%;margin-top:10px">${ICON.camera} Take photo</button>
+    </div>
+    <div class="stack">
+      <div class="panel"><h3>What to do</h3>
+        <ol class="steps" style="margin-top:8px"><li>With a dark pen, write this sentence on paper in your usual handwriting:</li></ol>
+        <p class="passage" style="font-size:var(--t-lg);margin:8px 0 12px">The sun is warm and the garden is full of flowers.</p>
+        <ol class="steps" start="2"><li>Hold the page flat, facing the camera, and press Take photo. Or take a photo with your phone and upload it.</li>
+        <li>Make sure the writing fills most of the picture and isn't blurry.</li></ol></div>
+      <div class="panel">
+        <p class="rec-hint" id="va-hand-hint" aria-live="polite" style="text-align:left;margin-top:0">Add a photo, or skip this part.</p>
+        <div class="error-box" id="va-err" role="alert" hidden></div>
+        <div class="rec-btns" style="grid-template-columns:1fr 1fr">
+          <button class="btn secondary" id="va-hand-skip">Skip and finish</button>
+          <button class="btn" id="va-hand-finish" disabled>Finish</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+AFTER.hand = () => {
+  const canvas = $("#va-spiral"), ctx = canvas.getContext("2d"), hint = $("#va-spiral-hint"), next = $("#va-spiral-next");
+  const t0 = performance.now();
+  let strokes = [], stroke = null, drawing = false, pointer = "", path = 0, photo = null;
+  const dpr = window.devicePixelRatio || 1;
+  const size = () => canvas.width;
+  const resize = () => { const w = Math.round(canvas.clientWidth * dpr); canvas.width = canvas.height = w; redraw(); };
+
+  function spiralPath(c) {
+    const S0 = size(), b = (GUIDE.rmax - GUIDE.r0) / (GUIDE.turns * 2 * Math.PI);
+    c.beginPath();
+    for (let th = 0; th <= GUIDE.turns * 2 * Math.PI; th += 0.04) {
+      const r = GUIDE.r0 + b * th, x = (GUIDE.cx + r * Math.cos(th)) * S0, y = (GUIDE.cy + r * Math.sin(th)) * S0;
+      th === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+    }
+  }
+  function redraw() {
+    const S0 = size();
+    ctx.clearRect(0, 0, S0, S0);
+    ctx.lineCap = ctx.lineJoin = "round";
+    spiralPath(ctx); ctx.strokeStyle = "#E3EAF2"; ctx.lineWidth = S0 * 0.032; ctx.stroke();
+    spiralPath(ctx); ctx.strokeStyle = "#A9B8C8"; ctx.lineWidth = Math.max(1.5, S0 * 0.004); ctx.stroke();
+    ctx.fillStyle = "#1FA79A"; ctx.beginPath(); ctx.arc((GUIDE.cx + GUIDE.r0) * S0, GUIDE.cy * S0, S0 * 0.02, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "#2F6FB5"; ctx.lineWidth = Math.max(2.5, S0 * 0.007);
+    for (const s of strokes) {
+      ctx.beginPath();
+      s.x.forEach((x, i) => (i ? ctx.lineTo(x * S0, s.y[i] * S0) : ctx.moveTo(x * S0, s.y[i] * S0)));
+      ctx.stroke();
+    }
+  }
+  const add = e => {
+    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, n = stroke.x.length;
+    if (n) {
+      path += Math.hypot(x - stroke.x[n - 1], y - stroke.y[n - 1]);
+      const S0 = size();
+      ctx.beginPath(); ctx.moveTo(stroke.x[n - 1] * S0, stroke.y[n - 1] * S0); ctx.lineTo(x * S0, y * S0); ctx.stroke();
+    }
+    stroke.x.push(+x.toFixed(4)); stroke.y.push(+y.toFixed(4)); stroke.t.push(+e.timeStamp.toFixed(1));
+  };
+  canvas.onpointerdown = e => {
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+    drawing = true; pointer = e.pointerType; stroke = { x: [], y: [], t: [] }; strokes.push(stroke);
+    ctx.strokeStyle = "#2F6FB5"; ctx.lineWidth = Math.max(2.5, size() * 0.007); ctx.lineCap = "round";
+    add(e);
+  };
+  canvas.onpointermove = e => {
+    if (!drawing) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach(add);
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => {
+    if (!drawing) return;
+    drawing = false;
+    next.disabled = path < 2;
+    hint.textContent = path < 2 ? "Keep going along the line, outward." : "Well done. Press Next when you reach the end of the spiral.";
+  };
+  $("#va-spiral-clear").onclick = () => { strokes = []; path = 0; next.disabled = true; hint.textContent = "Start at the green dot."; redraw(); };
+  next.onclick = () => {
+    $("#va-hand1").hidden = true; $("#va-hand2").hidden = false;
+    $("#va-stab1").classList.remove("on"); $("#va-stab2").classList.add("on");
+  };
+  resize();
+
+  // ---- Part 2: the paper sample ----
+  const video = $("#va-cam"), img = $("#va-photo"), snap = $("#va-photo-snap"), fin = $("#va-hand-finish");
+  const hint2 = $("#va-hand-hint"), err = $("#va-err");
+  const usePhoto = (source, w, h) => {
+    const scale = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    c.getContext("2d").drawImage(source, 0, 0, c.width, c.height);
+    photo = c.toDataURL("image/jpeg", 0.9);
+    img.src = photo; img.hidden = false; video.hidden = true; snap.hidden = true; $("#va-cam-empty").hidden = true;
+    fin.disabled = false; hint2.textContent = "Photo added. Press Finish, or take another photo.";
+  };
+  $("#va-photo-cam").onclick = async () => {
+    try { await startCamera(video, { width: { ideal: 1280 }, height: { ideal: 960 } }); }
+    catch (e) { hint2.textContent = "The camera isn't available. You can upload a photo instead."; return; }
+    video.hidden = false; img.hidden = true; snap.hidden = false; $("#va-cam-empty").hidden = true;
+    hint2.textContent = "Hold the page flat and still, then press Take photo.";
+  };
+  snap.onclick = () => { usePhoto(video, video.videoWidth, video.videoHeight); stopCamera(); };
+  $("#va-photo-up").onclick = () => $("#va-photo-file").click();
+  $("#va-photo-file").onchange = e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const im = new Image();
+    im.onload = () => { usePhoto(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(im.src); };
+    im.onerror = () => { hint2.textContent = "That file couldn't be opened. Try a JPG or PNG photo."; };
+    im.src = URL.createObjectURL(file);
+  };
+
+  const finish = async withPhoto => {
+    stopCamera();
+    fin.disabled = $("#va-hand-skip").disabled = true; err.hidden = true;
+    hint2.textContent = HAS_COLAB ? "Measuring your handwriting…" : "Saving your check…";
+    const payload = { spiral: { guide: GUIDE, strokes, pointer }, photo: withPhoto ? photo : null };
+    try {
+      let result;
+      if (HAS_COLAB) {
+        const d = await sendToPython("hand.analyze", JSON.stringify(payload), []);
+        result = { m: d.measures, notes: d.notes, source: "colab" };
+      } else {
+        const m = sampleMeasures("hand");
+        if (!withPhoto) PHOTO_KEYS.forEach(k => delete m[k]);
+        result = { m, source: "sample", live: true };
+      }
+      if (S.tab === "hand") saveCheck("hand", (performance.now() - t0) / 1000, result,
+        withPhoto ? "Spiral and paper sample" : "Spiral only", { photo: withPhoto ? photo : null });
+    } catch (e) {
+      if (S.tab !== "hand") return;
+      err.innerHTML = `<p style="margin:0 0 12px">${esc((e && e.message) || String(e))}</p><button class="btn secondary" data-go="hand">Start the check again</button>`;
+      err.hidden = false; hint2.textContent = "";
+      fin.disabled = !photo; $("#va-hand-skip").disabled = false;
+    }
+  };
+  fin.onclick = () => finish(true);
+  $("#va-hand-skip").onclick = () => finish(false);
+};
+
+/* =========================================================================
+   8. EVENTS & SETTINGS
+   ========================================================================= */
+function applySettings() {
+  const st = S.settings;
+  root.style.setProperty("--fs", { standard: "18px", large: "20px", xlarge: "24px" }[st.text]);
+  root.classList.toggle("va-hc", st.contrast);
+  root.classList.toggle("va-still", st.still);
+}
+
+root.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || !root.contains(t)) return;
+  if (t.dataset.tab) return go(t.dataset.tab);
+  if (t.dataset.go) return go(t.dataset.go, t.dataset.arg);
+  if (t.dataset.filter) { S.histFilter = t.dataset.filter; return go("history"); }
+  if (t.classList.contains("head")) {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", open); t.nextElementSibling.hidden = !open; return;
+  }
+  if (t.dataset.switch) { const k = t.dataset.switch; S.settings[k] = !S.settings[k]; t.setAttribute("aria-checked", S.settings[k]); applySettings(); return; }
+  if (t.dataset.seg) { S.settings[t.dataset.seg] = t.dataset.val; applySettings(); return go("profile"); }
+  if (t.id === "va-details") { S.detailsOpen = !S.detailsOpen; $("#va-details-panel").hidden = !S.detailsOpen;
+    t.textContent = S.detailsOpen ? "Hide details" : "Explore Details"; t.setAttribute("aria-expanded", S.detailsOpen); return; }
+  if (t.id === "va-savename") { const v = $("#va-pname").value.trim(); if (v) { S.name = v; toast("Name saved"); } return; }
+  if (t.id === "va-fs") return toggleFullscreen();
+  if (t.dataset.tour) return startTour();
+  if (t.id === "va-skip-tour") { S.onboarded = true; return go(S.bl.done ? "home" : "baseline"); }
+  if (t.id === "va-gs-hide") { S.gsHidden = true; return go("home"); }
+  if (t.dataset.blskip) {
+    S.bl.skipped[t.dataset.blskip] = true;
+    if (!S.bl.run) S.bl.run = "b" + Date.now();
+    return go("baseline", { finished: blCheckDone() });
+  }
+  if (t.id === "va-bl-again") {
+    if (await confirmBox("Retake your baseline test?", "You'll do the five short baseline steps again. Your history is kept, and your old baseline is used until the new one is finished.", "Retake baseline")) {
+      S.bl = { done: false, run: null, useRun: S.bl.useRun, skipped: {}, finishedAt: S.bl.finishedAt };
+      go("baseline");
+    }
+    return;
+  }
+  if (t.id === "va-rebuild") {
+    S.scenario = $("#va-scenario").value;
+    S.sessions = S.sessions.filter(x => x.source !== "sample");
+    seedHistory(); toast("Sample history rebuilt"); return go("profile");
+  }
+  if (t.id === "va-signout") { stopRecording(); $("#va-shell").hidden = true; $("#va-welcome").hidden = false; $("#va-name").value = ""; $("#va-name").focus(); return; }
+  if (t.id === "va-delete") {
+    if (await confirmBox("Delete your history?", "This removes all of your past activities and voice insights. Your badges and baseline will start over.", "Delete history")) {
+      S.sessions = []; S.chapter = 0; S.storyCount = 0; toast("History deleted"); go("profile");
+    }
+  }
+});
+root.addEventListener("change", e => {
+  const k = e.target.dataset.select; if (k) { S.settings[k] = e.target.value; toast("Saved"); }
+});
+$("#va-login").addEventListener("submit", e => {
+  e.preventDefault();
+  S.name = $("#va-name").value.trim() || "friend";
+  S.sessions = S.sessions.filter(s => s.source !== "sample");
+  if ($("#va-sample").checked) { S.scenario = $("#va-scenario0").value; seedHistory(); if (!S.bl.done) S.bl.done = true; }   // sample history stands in for a baseline
+  $("#va-welcome").hidden = true; $("#va-shell").hidden = false;
+  go(S.onboarded ? "home" : "hello");
+  view().focus();
+});
+$("#va-sample").addEventListener("change", e => ($("#va-sample-style").hidden = !e.target.checked));
+$("#va-scrim").addEventListener("keydown", e => { if (e.key === "Escape") $("#va-dlg-cancel").click(); });
+
+if (SERVED || !(window.google && google.colab)) { root.classList.add("standalone"); document.body.style.padding = "0"; }
+setIcons();
+applySettings();
+checkEngine();
+$("#va-name").focus();
+})();
+</script>
+</body>
+</html>

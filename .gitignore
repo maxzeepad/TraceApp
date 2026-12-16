@@ -1,0 +1,13 @@
+# Data the app saves while running (may contain personal recordings and results)
+*.csv
+recordings/
+handwriting/
+
+# Python and notebook clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
