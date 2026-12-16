@@ -4,8 +4,6 @@ Trace is a prototype web app that helps older adults look after their voice, eye
 
 **Trace is a student research prototype. It is not a medical device and cannot diagnose or rule out any condition.**
 
-Built by the Silent Signs team: Max Zee
-
 ## What it does
 
 | Area | Activities | How it's measured |
